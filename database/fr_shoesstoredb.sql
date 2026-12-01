@@ -13,10 +13,10 @@ SET SQL_MODE="NO_AUTO_VALUE_ON_ZERO";
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8 */;
+/*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `fr_shoesstoredb`
+-- Database: `fr_shoesstoredb` (demo seed, see README "Run with Docker / Demo")
 --
 
 -- --------------------------------------------------------
@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS `ms_brand` (
   `brand_name` varchar(255) NOT NULL,
   `brand_desc` text NOT NULL,
   PRIMARY KEY (`brand_id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1 AUTO_INCREMENT=21 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=21 ;
 
 --
 -- Dumping data for table `ms_brand`
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS `ms_city` (
   `city_id` int(11) NOT NULL,
   `province_id` int(11) NOT NULL,
   `city` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `ms_city`
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS `ms_country` (
   `country_id` int(10) NOT NULL AUTO_INCREMENT,
   `country` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
   PRIMARY KEY (`country_id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=21 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=21 ;
 
 --
 -- Dumping data for table `ms_country`
@@ -127,18 +127,19 @@ CREATE TABLE IF NOT EXISTS `ms_customer` (
   `bank_account` varchar(255) NOT NULL,
   `create_date` datetime NOT NULL,
   PRIMARY KEY (`customer_id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1 AUTO_INCREMENT=11 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=12 ;
 
 --
 -- Dumping data for table `ms_customer`
 --
 
 INSERT INTO `ms_customer` (`customer_id`, `customer_name`, `customer_address`, `country`, `province`, `city`, `post_code`, `customer_email`, `username`, `password`, `gender`, `phone_no`, `bank_account`, `create_date`) VALUES
-(4, 'Fransen T', 'Ciledug Raya 12', '', 'DKI Jakarta', 'Jakarta Selatan', 102934, 'fransen@gmail.com', 'fransen', 'fransen', 'Male', '2147483647', '', '2013-11-29 11:34:43'),
-(5, 'Kunglau234', 'Priouk', '', 'DKI Jakarta', 'Jakarta Utara', 99999, 'alhusna99@ymail.com', 'kunglawasik', 'kunglawasik', 'Male', '992334456', '', '2013-11-29 11:39:08'),
-(8, 'nami', 'Jalan Polisi 123', '', 'DKI Jakarta', 'Jakarta Utara', 101425, 'nam@gmail.com', 'nami', 'nami', 'Female', '2147483647', '', '2013-11-29 14:47:02'),
-(9, 'jajang', 'Jl Kamasutrah 6978', '', 'DKI Jakarta', 'Jakarta Selatan', 10230, 'jajang@gmail.com', 'wowowo', 'qwerty', 'Male', '2147483647', '', '2013-12-03 14:40:57'),
-(10, 'Aries Dimas Yudhistira', 'jl. warakas 4 Gg 17', 'Indonesia', 'DKI Jakarta', 'Jakarta Utara', 14130, 'alhusna_99@yahoo.co.id', 'alhusna_99', '52c69e3a57331081823331c4e69d3f2e', 'Male', '021999631', '1200965456', '2013-12-23 15:09:18');
+(4, 'Fransen T', 'Ciledug Raya 12', '', 'DKI Jakarta', 'Jakarta Selatan', 102934, 'fransen@example.com', 'fransen', 'fransen', 'Male', '2147483647', '', '2013-11-29 11:34:43'),
+(5, 'Kunglau234', 'Priouk', '', 'DKI Jakarta', 'Jakarta Utara', 99999, 'kunglau@example.com', 'kunglawasik', 'kunglawasik', 'Male', '992334456', '', '2013-11-29 11:39:08'),
+(8, 'nami', 'Jalan Polisi 123', '', 'DKI Jakarta', 'Jakarta Utara', 101425, 'nami@example.com', 'nami', 'nami', 'Female', '2147483647', '', '2013-11-29 14:47:02'),
+(9, 'jajang', 'Jl Kamasutrah 6978', '', 'DKI Jakarta', 'Jakarta Selatan', 10230, 'jajang@example.com', 'wowowo', 'qwerty', 'Male', '2147483647', '', '2013-12-03 14:40:57'),
+(10, 'Aries Dimas Yudhistira', 'jl. warakas 4 Gg 17', 'Indonesia', 'DKI Jakarta', 'Jakarta Utara', 14130, 'aries@example.com', 'alhusna_99', '52c69e3a57331081823331c4e69d3f2e', 'Male', '021999631', '1200965456', '2013-12-23 15:09:18'),
+(11, 'Demo Customer', 'Jl. Demo No. 1', 'Indonesia', 'DKI Jakarta', 'Jakarta Selatan', 12345, 'demo@example.com', 'demo', '$2y$10$lS1wX.21WYqBxzkeUsA2MeCpevgQb3mpxLnzEHmv2XErcvPzA3LXa', 'Male', '0215550000', '', '2016-01-01 00:00:00');
 
 -- --------------------------------------------------------
 
@@ -151,7 +152,7 @@ CREATE TABLE IF NOT EXISTS `ms_province` (
   `country_id` int(11) NOT NULL,
   `province` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
   PRIMARY KEY (`province_id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=23 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=23 ;
 
 --
 -- Dumping data for table `ms_province`
@@ -199,7 +200,7 @@ CREATE TABLE IF NOT EXISTS `ms_shoes` (
   `publish` int(1) NOT NULL DEFAULT '0',
   `create_date` datetime NOT NULL,
   PRIMARY KEY (`shoes_id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1 AUTO_INCREMENT=13 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=13 ;
 
 --
 -- Dumping data for table `ms_shoes`
@@ -234,7 +235,7 @@ CREATE TABLE IF NOT EXISTS `ms_shoes_image` (
   `ip_address` varchar(15) NOT NULL,
   `datetime` datetime NOT NULL,
   PRIMARY KEY (`image_id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1 AUTO_INCREMENT=113 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=113 ;
 
 --
 -- Dumping data for table `ms_shoes_image`
@@ -284,7 +285,7 @@ CREATE TABLE IF NOT EXISTS `ms_shoes_size` (
   `size_id` int(11) NOT NULL,
   `shoes_id` int(11) NOT NULL,
   `size` int(20) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `ms_shoes_size`
@@ -308,18 +309,17 @@ CREATE TABLE IF NOT EXISTS `ms_user_admin` (
   `gender` varchar(6) NOT NULL,
   `join_date` datetime NOT NULL,
   PRIMARY KEY (`admin_id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1 AUTO_INCREMENT=6 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=7 ;
 
 --
 -- Dumping data for table `ms_user_admin`
 --
 
 INSERT INTO `ms_user_admin` (`admin_id`, `admin_name`, `group_id`, `admin_address`, `admin_email`, `username_admin`, `password_admin`, `gender`, `join_date`) VALUES
-(1, '', 0, '', '', '', '', '', '2014-01-07 10:19:43'),
-(2, '', 0, '', '', '', '', '', '2014-01-07 10:19:43'),
-(3, 'Aries Dimas yudhistira', 1, 'jl. warakas 5', 'alhusna_99@yahoo.co.id', 'admin_avaya', '52c69e3a57331081823331c4e69d3f2e', 'male', '2014-01-07 10:28:11'),
-(4, 'Fadil', 2, 'bekasi ', 'fadylnilon@gmail.com', 'fadil', '52c69e3a57331081823331c4e69d3f2e', '', '2014-01-08 09:15:49'),
-(5, 'admin', 1, 'babastudio permata hijau', 'garudariderbaba@gmail.com', 'admin', 'd90dd48e646b973e67e7e69569b0d53f', 'male', '2014-03-03 12:39:00');
+(3, 'Aries Dimas yudhistira', 1, 'jl. warakas 5', 'aries@example.com', 'admin_avaya', '52c69e3a57331081823331c4e69d3f2e', 'male', '2014-01-07 10:28:11'),
+(4, 'Fadil', 2, 'bekasi ', 'fadil@example.com', 'fadil', '52c69e3a57331081823331c4e69d3f2e', '', '2014-01-08 09:15:49'),
+(5, 'admin', 1, 'babastudio permata hijau', 'admin@example.com', 'admin', 'd90dd48e646b973e67e7e69569b0d53f', 'male', '2014-03-03 12:39:00'),
+(6, 'Demo Admin', 1, 'Demo street 1', 'demo-admin@example.com', 'demo', '$2y$10$lS1wX.21WYqBxzkeUsA2MeCpevgQb3mpxLnzEHmv2XErcvPzA3LXa', 'male', '2016-01-01 00:00:00');
 
 -- --------------------------------------------------------
 
@@ -333,7 +333,7 @@ CREATE TABLE IF NOT EXISTS `ms_user_group` (
   `description` text NOT NULL,
   `create_date` datetime NOT NULL,
   PRIMARY KEY (`group_id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1 AUTO_INCREMENT=3 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=3 ;
 
 --
 -- Dumping data for table `ms_user_group`
@@ -360,19 +360,19 @@ CREATE TABLE IF NOT EXISTS `tr_order` (
   `phone` varchar(15) NOT NULL,
   `order_date` datetime NOT NULL,
   PRIMARY KEY (`order_id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1 AUTO_INCREMENT=10 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=10 ;
 
 --
 -- Dumping data for table `tr_order`
 --
 
 INSERT INTO `tr_order` (`order_id`, `customer_id`, `total_price`, `address`, `country`, `city`, `email`, `phone`, `order_date`) VALUES
-(1, 10, 1069000, 'jl. warakas 4 Gg 17', '', 'Jakarta Utara', 'alhusna_99@yahoo.co.id', '021999631', '0000-00-00 00:00:00'),
-(2, 10, 1069000, 'jl. warakas 4 Gg 17', '', 'Jakarta Utara', 'alhusna_99@yahoo.co.id', '021999631', '2013-12-24 00:00:26'),
-(5, 10, 3410000, 'jl. warakas 4 Gg 17', 'Indonesia', 'Jakarta Utara', 'alhusna_99@yahoo.co.id', '021999631', '2013-12-24 00:16:47'),
-(7, 10, 2514000, 'jl. warakas 4 Gg 17', 'Indonesia', 'Jakarta Utara', 'alhusna_99@yahoo.co.id', '021999631', '2014-01-06 18:51:36'),
-(8, 10, 4765000, 'jl. warakas 4 Gg 17', 'Indonesia', 'Jakarta Utara', 'alhusna_99@yahoo.co.id', '021999631', '2014-01-16 11:33:03'),
-(9, 10, 3690000, 'jl. warakas 4 Gg 17', 'Indonesia', 'Jakarta Utara', 'alhusna_99@yahoo.co.id', '021999631', '2014-02-07 22:18:18');
+(1, 10, 1069000, 'jl. warakas 4 Gg 17', '', 'Jakarta Utara', 'aries@example.com', '021999631', '0000-00-00 00:00:00'),
+(2, 10, 1069000, 'jl. warakas 4 Gg 17', '', 'Jakarta Utara', 'aries@example.com', '021999631', '2013-12-24 00:00:26'),
+(5, 10, 3410000, 'jl. warakas 4 Gg 17', 'Indonesia', 'Jakarta Utara', 'aries@example.com', '021999631', '2013-12-24 00:16:47'),
+(7, 10, 2514000, 'jl. warakas 4 Gg 17', 'Indonesia', 'Jakarta Utara', 'aries@example.com', '021999631', '2014-01-06 18:51:36'),
+(8, 10, 4765000, 'jl. warakas 4 Gg 17', 'Indonesia', 'Jakarta Utara', 'aries@example.com', '021999631', '2014-01-16 11:33:03'),
+(9, 10, 3690000, 'jl. warakas 4 Gg 17', 'Indonesia', 'Jakarta Utara', 'aries@example.com', '021999631', '2014-02-07 22:18:18');
 
 -- --------------------------------------------------------
 
@@ -388,7 +388,7 @@ CREATE TABLE IF NOT EXISTS `tr_order_detail` (
   `harga` int(11) NOT NULL,
   `jumlah_harga` int(11) NOT NULL,
   PRIMARY KEY (`order_detail_id`)
-) ENGINE=InnoDB  DEFAULT CHARSET=latin1 AUTO_INCREMENT=11 ;
+) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=11 ;
 
 --
 -- Dumping data for table `tr_order_detail`
@@ -416,7 +416,7 @@ CREATE TABLE IF NOT EXISTS `tr_payment` (
   `total_payment` int(11) NOT NULL,
   `payment_date` datetime NOT NULL,
   PRIMARY KEY (`payment_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
 -- Dumping data for table `tr_payment`
@@ -437,7 +437,7 @@ CREATE TABLE IF NOT EXISTS `tr_testimonial` (
   `testimonial` text NOT NULL,
   `create_date` datetime NOT NULL,
   PRIMARY KEY (`testimonial_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 AUTO_INCREMENT=1 ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
 -- Dumping data for table `tr_testimonial`
@@ -458,7 +458,7 @@ CREATE TABLE IF NOT EXISTS `tr_usr_grp_access` (
   `delete_access` varchar(255) NOT NULL,
   `description` text NOT NULL,
   `create_date` datetime NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `tr_usr_grp_access`
