@@ -21,11 +21,9 @@
 
 			// echo $customer_id; exit;
 			if($customer_id!=NULL){
-				$carisql=$this->sql . "WHERE mc.customer_id=" . $customer_id;
-				
+				$carisql=$this->sql . "WHERE mc.customer_id=?";
 
-
-				$query=parent::db_getonerow($carisql);
+				$query=parent::db_getonerow($carisql, array((int)$customer_id));
 
 			
 
@@ -103,12 +101,14 @@
 		function get_customer($customer_id=0){
 			$result = NULL;
 			$sql = $this->sql;
+			$params = array();
 
 			if($customer_id>0){
-				$sql = $sql . "WHERE mc.customer_id=" . $customer_id . " ";
+				$sql = $sql . "WHERE mc.customer_id=? ";
+				$params[] = (int)$customer_id;
 			}
 
-			$query=parent::db_queryresult($sql);
+			$query=parent::db_queryresult($sql, $params);
 			$utility_obj = new utility();
 			if(!$utility_obj->isarrayempty($query)){
 				$result = $query;

@@ -24,13 +24,14 @@
 			if($shoes_id>0 && $qty>0){
 				for($i=0 ; $i<=count($_SESSION["cart"])-1;$i++){
 					if($_SESSION["cart"][$i]["shoes_id"]==$shoes_id){
-						$_SESSION["cart"][$i]["qty"]=$_SESSION["cart"][$i]["qty"]+$qty;
+						$_SESSION["cart"][$i]["qty"]=min(999,$_SESSION["cart"][$i]["qty"]+$qty);
 					}
 				}
 			}
 		}
 
 		function addtocart($shoes_id=0,$qty=0){
+			$shoes_id=(int)$shoes_id; $qty=(int)$qty;
 			if($shoes_id>0 && $qty>0){
 				if($this->checkcart($shoes_id)==true){
 					$this->changeqty($shoes_id,$qty);
@@ -41,7 +42,7 @@
 		}
 
 		function removecart($shoes_id=0){
-			
+			$shoes_id=(int)$shoes_id;
 			if($shoes_id>0){
 				for($i=0 ; $i<=count($_SESSION["cart"])-1;$i++){
 					if($_SESSION["cart"][$i]["shoes_id"]==$shoes_id){
@@ -53,7 +54,8 @@
 			}
 		}
 
-		function editcart($shoes_id=0,$qty){
+		function editcart($shoes_id=0,$qty=0){
+			$shoes_id=(int)$shoes_id; $qty=min(999,(int)$qty);
 			if($shoes_id>0 && $qty>0){
 				for($i=0 ; $i<=count($_SESSION["cart"])-1;$i++){
 					if($_SESSION["cart"][$i]["shoes_id"]==$shoes_id){
@@ -70,7 +72,7 @@
 
 			
 			for($i=0;$i<=count($_SESSION["cart"])-1;$i++){
-				$total=$total+$_SESSION["cart"][$i]["qty"];
+				$total=$total+(int)$_SESSION["cart"][$i]["qty"];
 			}
 
 			return $total;

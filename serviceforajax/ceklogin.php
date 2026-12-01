@@ -1,38 +1,33 @@
-<?php 
-	ob_start();
-	session_start();
-	ob_end_clean();
-
+<?php
 	include("../config/config.php");
 	include("../classes/database.php");
 
-	if(isset($_POST["username"]) && isset($_POST["password"])){
-		$db = new database($root=true);
-		if($_POST["level"]=="user"){
-		$level="user";
-		$sql = "SELECT username,password,customer_name,customer_id FROM ms_customer WHERE username='" . $_POST["username"] . "' AND password='" . md5($_POST["password"]) . "'";
+	shoes_session_start();
+
+	if($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["username"]) && isset($_POST["password"])){
+		$db = new database(true);
+		$username = trim((string)$_POST["username"]);
+		$password = (string)$_POST["password"];
+
+		if(($_POST["level"] ?? "user") == "user"){
+			$row = $db->db_getonerow("SELECT customer_id, customer_name, password FROM ms_customer WHERE username=? LIMIT 1", array($username));
+			if($row != NULL && shoes_password_ok($password, $row["password"])){
+				session_regenerate_id(true);
+				$_SESSION["customer_name"]=$row["customer_name"];
+				$_SESSION["customer_id"]=(int)$row["customer_id"];
+				echo $row["customer_name"];
+				exit;
+			}
 		}
 		else{
-			$level="admin";
-			$sql = "SELECT admin_name FROM ms_user_admin WHERE username_admin='" . $_POST["username"] . "' AND password_admin='" . md5($_POST["password"]) . "'";
-		}
-		$result=$db->db_rowcount($sql);
-	
-
-		if($result>0){
-			$rowcustomer=$db->db_getonerow($sql);
-			if($level=="user"){
-			$_SESSION["customer_name"]=$rowcustomer["customer_name"];
-			$_SESSION["customer_id"]=$rowcustomer["customer_id"];
-			echo $rowcustomer["customer_name"];
+			$row = $db->db_getonerow("SELECT admin_id, admin_name, password_admin FROM ms_user_admin WHERE username_admin=? LIMIT 1", array($username));
+			if($row != NULL && $row["admin_name"] !== "" && shoes_password_ok($password, $row["password_admin"])){
+				session_regenerate_id(true);
+				$_SESSION["admin"]=$row["admin_name"];
+				$_SESSION["admin_id"]=(int)$row["admin_id"];
+				echo "1";
+				exit;
 			}
-			else{
-				$_SESSION["admin"]=$rowcustomer["admin_name"];
-				echo"1";	
-			}
-		}else{
-			echo "failed";
 		}
-
+		echo "failed";
 	}
- ?>

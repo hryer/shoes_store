@@ -18,8 +18,7 @@
                                 foreach ($brand as $row) {
                                  
                      ?>
-                    	<li class="first"><a href="<?php echo $base_url;?>index.php?products&brand_id=<?php echo $row['brand_id']; ?>
-"><?php echo $row["brand_name"]; ?></a></li>
+                    	<li class="first"><a href="<?php echo $base_url;?>index.php?products&amp;brand_id=<?php echo (int)$row['brand_id']; ?>"><?php echo e($row["brand_name"]); ?></a></li>
                 
                     <?php       
                                 }  

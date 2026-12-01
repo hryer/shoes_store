@@ -1,16 +1,20 @@
-<?php 
+<?php
 	include("../config/config.php");
 	include("../classes/utility.php");
 	include("../classes/database.php");
- 	include("../classes/shoes.php");
+	include("../classes/shoes.php");
 
- 	$shoes_obj = new shoes($_REQUEST["shoes_id"],true);
- 	echo "{";
- 	echo "\"shoes_name\":" . "\"" . $shoes_obj->shoes_name() . "\",";
- 	echo "\"shoes_id\":" . "\"" . $shoes_obj->shoes_id() . "\",";
- 	echo "\"brand_id\":" . "\"" . $shoes_obj->brand_id() . "\",";
- 	echo "\"price\":" . "\"" . $shoes_obj->price() . "\",";
- 	echo "\"stock\":" . "\"" .$shoes_obj->stock() . "\",";
- 	echo "\"description\":" . "\"" .$shoes_obj->description() . "\""; 
- 	echo "}";
- ?>
+	shoes_require_admin();
+
+	$shoes_obj = new shoes((int)($_REQUEST["shoes_id"] ?? 0),true);
+	header("Content-Type: application/json; charset=utf-8");
+	$maskot = $shoes_obj->maskot_image($shoes_obj->shoes_id());
+	echo json_encode(array(
+		"shoes_name" => $shoes_obj->shoes_name(),
+		"shoes_id" => (string)$shoes_obj->shoes_id(),
+		"brand_id" => (string)$shoes_obj->brand_id(),
+		"price" => (string)$shoes_obj->price(),
+		"stock" => (string)$shoes_obj->stock(),
+		"description" => $shoes_obj->description(),
+		"image" => $maskot !== "" ? shoes_image_url($maskot) : "",
+	));

@@ -1,61 +1,62 @@
-<?php 
-
+<?php
 	include "../config/config.php";
-    include "../classes/database.php";
-	
-    if(isset($_POST['g-recaptcha-response'])&&$_POST['g-recaptcha-response']){
-    	$secret = "6LfcGCMUAAAAAAZyCGD43DmOddaWyKRgrXD5ujVY";
-    	$ip = $_SERVER['REMOTE_ADDR'];
-    	$captcha = $_POST['g-recaptcha-response'] ;
-    	$rsp = file_get_contents("https://www.google.com/recaptcha/api/siteverify?secret=$secret&response=$captcha&remoteip=$ip");
-    	
-    	$arr = json_decode($rsp,TRUE);
-    	if($arr['success']){
-    		// start response
-    		$customer_name 	= htmlentities($_POST["customer_name"],ENT_QUOTES);
-			$customer_email = htmlentities($_POST["customer_email"],ENT_QUOTES);
-			$phone_no = htmlentities($_POST["phone_no"],ENT_QUOTES);
-			$gender = $_POST["gender"];
-			$customer_address = htmlentities($_POST["customer_address"],ENT_QUOTES);
-			$post_code = htmlentities($_POST["post_code"],ENT_QUOTES);
-			$country = htmlentities($_POST["country"],ENT_QUOTES);
-			$province = htmlentities($_POST["province"],ENT_QUOTES);
-			$city = htmlentities($_POST["city"],ENT_QUOTES);
-			$username = htmlentities($_POST["username"],ENT_QUOTES);
-			$password = md5(htmlentities($_POST["password"],ENT_QUOTES));
-			$term = $_POST['term'];
+	include "../classes/database.php";
 
-			$db = new database(true);
+	if($_SERVER["REQUEST_METHOD"] !== "POST"){
+		shoes_redirect("index.php?regis");
+	}
 
-			$data=array("customer_name" =>"'" . $customer_name . "'", 
-						"customer_email" =>"'" . $customer_email . "'",
-						"phone_no" =>"'" . $phone_no . "'",
-						"gender" =>"'" . $gender . "'",
-						"customer_address" =>"'" . $customer_address . "'",
-						"post_code" =>"'" . $post_code . "'",
-						"country" =>"'" . $country . "'",
-						"province" =>"'" . $province . "'",
-						"city" =>"'" . $city . "'",
-						"username" =>"'" . $username . "'",
-						"password" =>"'" . $password . "'",
-						"create_date" =>"now()");
+	$in = function($key){ return trim((string)($_POST[$key] ?? "")); };
 
-	// echo '<pre>'; print_r($data); echo '</pre>';
-	// exit;
+	$customer_name 	= $in("customer_name");
+	$customer_email = $in("customer_email");
+	$phone_no = $in("phone_no");
+	$gender = strcasecmp($in("gender"), "Female") == 0 ? "Female" : "Male";
+	$customer_address = $in("customer_address");
+	$post_code = $in("post_code");
+	$country = $in("country");
+	$province = $in("province");
+	$city = $in("city");
+	$username = $in("username");
+	$password = (string)($_POST["password"] ?? "");
+	$cpassword = (string)($_POST["cpassword"] ?? "");
 
-			$result=$db->db_insert("ms_customer",$data);
+	$valid = $customer_name !== "" && filter_var($customer_email, FILTER_VALIDATE_EMAIL)
+		&& ctype_digit($phone_no) && strlen($phone_no) <= 18
+		&& ctype_digit($post_code) && strlen($post_code) <= 9
+		&& $customer_address !== "" && $country !== "" && $province !== "" && $city !== ""
+		&& $username !== "" && strlen($username) <= 50
+		&& $password !== "" && $password === $cpassword
+		&& isset($_POST["term"]);
 
-			if($result){
-				header("location:../index.php?regis_success");
-			}else{
-				header("location:../index.php?register_error");
-			}
+	$db = new database(true);
 
-		// end success response
-    	}else{
-    		header("location:../index.php?regis_error");
-    	}
+	if($valid && $db->db_getonerow("SELECT customer_id FROM ms_customer WHERE username=?", array($username)) != NULL){
+		$valid = false;
+	}
 
-    }
-	
-?>
+	if(!$valid){
+		shoes_redirect("index.php?regis_error");
+	}
+
+	$data=array("customer_name" => $customer_name,
+				"customer_email" => $customer_email,
+				"phone_no" => $phone_no,
+				"gender" => $gender,
+				"customer_address" => $customer_address,
+				"post_code" => (int)$post_code,
+				"country" => mb_substr($country, 0, 20),
+				"province" => $province,
+				"city" => $city,
+				"username" => $username,
+				"password" => password_hash($password, PASSWORD_DEFAULT),
+				"bank_account" => "",
+				"create_date" => date("Y-m-d H:i:s"));
+
+	$result=$db->db_insert("ms_customer",$data);
+
+	if($result){
+		shoes_redirect("index.php?regis_success");
+	}else{
+		shoes_redirect("index.php?regis_error");
+	}

@@ -1,121 +1,127 @@
-<?php 
-	
+<?php
+
 	class database {
 
-		private $db_connection;
-		private $db_selection;
+		private static $shared_connection = null;
+		protected $db_connection;
 
+		// $root is kept for backwards compatibility with the old include-path hack
 		function __construct($root=false){
-			//buat tambahin .. pas include 
-			$root_dot="";
-			if($root==true){
-				$root_dot="../";
+			if(self::$shared_connection === null){
+				mysqli_report(MYSQLI_REPORT_OFF);
+				$conn = mysqli_init();
+				$conn->options(MYSQLI_OPT_CONNECT_TIMEOUT, 5);
+				$ok = @$conn->real_connect(
+					getenv('DB_HOST') ?: '127.0.0.1',
+					getenv('DB_USER') ?: '',
+					getenv('DB_PASSWORD') ?: '',
+					getenv('DB_NAME') ?: '',
+					(int) (getenv('DB_PORT') ?: 3306)
+				);
+				if(!$ok){
+					error_log('shoes_store: database connection failed: ' . mysqli_connect_error());
+					http_response_code(503);
+					exit('Database unavailable, please try again later.');
+				}
+				$conn->set_charset('utf8mb4');
+				self::$shared_connection = $conn;
+			}
+			$this->db_connection = self::$shared_connection;
+		}
+
+		/**
+		 * Run a query, as a prepared statement when parameters are given.
+		 * Returns mysqli_result for SELECTs, true for other statements, false on error.
+		 */
+		function db_run($sql, array $params = array()){
+			if(empty($params)){
+				$result = $this->db_connection->query($sql);
 			}else{
-				$root_dot="";
-			}
-
-			include($root_dot . "config/database_config.php");
-			$this->db_connection = new mysqli($db_server,$db_user,$db_password,$db_selected,$db_port);
-
-		}
-
-		function db_queryresult($sql=""){
-			$result = array();
-			if($sql!=""){
-				$query=$this->db_connection->query($sql);
-				if($query->num_rows>0){
-					$rows=$query->fetch_assoc();
-					do {
-						$result[]=$rows;
-					}while($rows=$query->fetch_assoc());
+				$stmt = $this->db_connection->prepare($sql);
+				if($stmt === false){
+					error_log('shoes_store: SQL prepare error: ' . $this->db_connection->error . ' in: ' . $sql);
+					return false;
 				}
-
-			}
-			return $result;
-		}
-
-		function db_getonerow($sqlimg=""){
-			$result = 0;
-
-			if($sqlimg!=""){
-				$query=$this->db_connection->query($sqlimg) or die($this->db_connection->error);
-				$result = $query->fetch_assoc() ;
-
-			}
-
-			return $result;
-		}
-
-		function db_insert($table="",$fielddata=NULL){
-			$result = NULL;
-            $result_2 = NULL;
-
-			$fields="";
-
-			$fieldsvalue="";
-
-			if($table!="" && $fielddata!=NULL){
-				//print_r($fielddata);
-				foreach($fielddata as $rows=>$rowsvalue){
-					$fields=$fields . $rows . ",";
-					$fieldsvalue=$fieldsvalue . $rowsvalue . ",";
+				$types = '';
+				foreach($params as $p){
+					$types .= is_int($p) ? 'i' : (is_float($p) ? 'd' : 's');
 				}
-				//buang koma terakhir
-				//paramater pertama fields,posisi awal,banyaknya berapa
-				$fields = substr($fields,0,strlen($fields)-1);
-				$fieldsvalue = substr($fieldsvalue,0,strlen($fieldsvalue)-1);
-
-				//Query insert ke sql
-				$sql = "INSERT INTO " . $table . " ( " . $fields . " ) " . " VALUES ( " . $fieldsvalue . " ) ";
-				//echo $sql . "<br>";
-				//Execute Query
-				$this->db_connection->query($sql);				
-				//mysql_query($sql,$this->db_connection);
-				$result = $this->db_connection->insert_id;
-			}
-			//return $result;
-			return $result;
-		}
-
-		function db_update($table="",$fielddata=NULL,$wherestr=""){
-			$result = 0;
-			$fieldset="";
-			if($table!="" && $fielddata!=NULL && $wherestr != ""){
-				foreach($fielddata as $field=>$fieldvalue){
-					$fieldset = $fieldset . $field . "=" . $fieldvalue . ",";
+				$stmt->bind_param($types, ...array_values($params));
+				if(!$stmt->execute()){
+					error_log('shoes_store: SQL error: ' . $stmt->error . ' in: ' . $sql);
+					return false;
 				}
-				$fieldset = substr($fieldset,0,strlen($fieldset)-1);
-
-				$sql ="UPDATE " . $table . " SET " . $fieldset;
-				$sql = $sql . " WHERE " . $wherestr;
-
-				$result = $this->db_connection->query($sql);
+				$result = $stmt->get_result();
+				if($result === false){
+					$result = true;
+				}
 			}
-
-			return $result;
-
-		}
-
-		function db_rowcount($sql=""){
-			$result=0;
-			// echo $sql;exit;
-			if($sql!=""){
-
-				$query=$this->db_connection->query($sql);
-				$result=$query->num_rows;
-				//echo $result;exit;
+			if($result === false){
+				error_log('shoes_store: SQL error: ' . $this->db_connection->error . ' in: ' . $sql);
 			}
 			return $result;
 		}
 
-		function db_execute($sql=""){
-			$result = 0;
+		function db_queryresult($sql="", array $params = array()){
+			$rows = array();
 			if($sql!=""){
-				$result = $this->db_connection->query($sql);
-
+				$result = $this->db_run($sql, $params);
+				if($result instanceof mysqli_result){
+					while($row = $result->fetch_assoc()){
+						$rows[] = $row;
+					}
+				}
 			}
-			return $result;
+			return $rows;
+		}
+
+		function db_getonerow($sql="", array $params = array()){
+			if($sql!=""){
+				$result = $this->db_run($sql, $params);
+				if($result instanceof mysqli_result){
+					return $result->fetch_assoc();
+				}
+			}
+			return null;
+		}
+
+		// $fielddata: column => raw value (bound as a parameter)
+		function db_insert($table="", $fielddata=NULL){
+			if($table=="" || empty($fielddata)){
+				return NULL;
+			}
+			$columns = implode(',', array_keys($fielddata));
+			$placeholders = implode(',', array_fill(0, count($fielddata), '?'));
+			$sql = "INSERT INTO " . $table . " (" . $columns . ") VALUES (" . $placeholders . ")";
+			if($this->db_run($sql, array_values($fielddata)) === false){
+				return 0;
+			}
+			return $this->db_connection->insert_id;
+		}
+
+		// $fielddata: column => raw value; $wherestr may contain ? placeholders bound from $whereparams
+		function db_update($table="", $fielddata=NULL, $wherestr="", array $whereparams = array()){
+			if($table=="" || empty($fielddata) || $wherestr==""){
+				return false;
+			}
+			$sets = array();
+			foreach(array_keys($fielddata) as $field){
+				$sets[] = $field . "=?";
+			}
+			$sql = "UPDATE " . $table . " SET " . implode(',', $sets) . " WHERE " . $wherestr;
+			return $this->db_run($sql, array_merge(array_values($fielddata), $whereparams)) !== false;
+		}
+
+		function db_rowcount($sql="", array $params = array()){
+			$result = $this->db_run($sql, $params);
+			return ($result instanceof mysqli_result) ? $result->num_rows : 0;
+		}
+
+		function db_execute($sql="", array $params = array()){
+			if($sql==""){
+				return false;
+			}
+			return $this->db_run($sql, $params) !== false;
 		}
 
 	}
- ?>

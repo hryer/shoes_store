@@ -1,12 +1,12 @@
 	
 
-	<div id="site_title"><h1><a href="#">Kuy Shoes Store</a></h1></div>
+	<div id="site_title"><h1><a href="<?php echo $base_url; ?>">Kuy Shoes Store</a></h1></div>
 
         <div id="header_right">
 
         	<p>
 
-	        <a href="<?php echo $base_url; ?>index.php?customer_detail">My Account</a> | <a href="<?php echo $base_url; ?>">My Wishlist</a> | <a href="<?php echo $base_url; ?>index.php?shoppingcart">My Cart</a> | <a href="<?php echo $base_url; ?>index.php?checkout">Checkout</a></p>
+	        <a href="<?php echo $base_url; ?>index.php?customer_detail">My Account</a> | <a href="<?php echo $base_url; ?>index.php?shoppingcart">My Cart</a> | <a href="<?php echo $base_url; ?>index.php?checkout">Checkout</a></p>
 
             <p>
 

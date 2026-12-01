@@ -42,7 +42,7 @@
 
 
 
-        <th width="25%"><a href="#" class="add_data"> + Add Data </a></th>
+        <th width="25%"><a href="javascript:" class="add_data"> + Add Data </a></th>
 
 
 
@@ -55,61 +55,6 @@
 
 
     <tbody>
-
-
-
-     <tr>
-
-
-
-       <td>&nbsp;</td>
-
-
-
-       <td>&nbsp;</td>
-
-
-
-       <td>&nbsp;</td>
-
-
-
-       <td>&nbsp;</td>
-
-
-
-       <td>&nbsp;</td>
-
-
-
-       <td>&nbsp;</td>
-
-
-
-        <td>
-
-
-
-        <a class="linkedit" data-id="1"><img src="<?php echo $base_url; ?>asset/cms/b_edit.png"></a>&nbsp;&nbsp;
-
-
-
-        <a class="linkdelete" data-id=""><img src="<?php echo $base_url; ?>asset/cms/b_drop.png"></a>
-
-
-
-       	</td>
-
-
-
-      </tr>
-
-
-
-     
-
-
-
     </tbody>
 
 
@@ -146,50 +91,7 @@
 
 
 
-  <!---<a href="javascript:" id="addmemberbutton">+&nbsp;Add</a>
-
-
-
-  &nbsp;&nbsp;&nbsp;-->
-
-
-
-  <a href="javascript:" id="selectall">
-
-
-
-  Select All
-
-
-
-  </a>
-
-
-
-  &nbsp;&nbsp;&nbsp;
-
-
-
-  <a href="javascript:" id="deleteall">
-
-
-
-  Delete All
-
-
-
-  </a>
-
-
-
   <br>
-
-
-
-  <br>
-
-
-
   <div id="dataformplaceholder">
 
 
@@ -221,33 +123,7 @@
   	
 
 
-    <!--
-    <div id="dialog_add_stock" title="" action="" >
-
-
-
-    	<form id="add_stock_form" method="post" action=""> 
-
-
-
-          <input type="text" name="shoes_stock" id="shoes_stock" />
-
-
-
-          <input type="hidden" name="shoes_id_ax" id="shoes_id_ax" value="">
-
-
-
-          <input type="button" value="add" id="add_stock_btnxx" onClick="#">
-
-
-
-        </form>
-
-
-
-    </div>
-    -->
+    
 
 
 
@@ -401,7 +277,7 @@
 
 
 
-          	<textarea id="desc" name="desc"></textarea>
+          	<textarea id="desc" name="desc" style="width:300px;height:100px;"></textarea>
 
 
 
@@ -429,7 +305,12 @@
 
 
 
-          <td><a id="id_pti" href=""> Upload Image </a></td>
+          <td>
+            <input type="file" id="shoes_image" name="shoes_image" accept="image/jpeg,image/png,image/gif,image/webp">
+            <input type="button" id="uploadimage" value="Upload Image"><br>
+            <small>JPG, PNG, GIF or WEBP, max 2 MB. The upload becomes the main product image.</small>
+            <div id="currentimage"></div>
+          </td>
 
 
 

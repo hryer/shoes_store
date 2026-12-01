@@ -2,9 +2,13 @@
  $utilityobj = new utility();
 
  if(!isset($_SESSION["customer_id"])){
-      $utilityobj->gotopage("index.php?nologin");
+      include __DIR__ . "/nologin_layout.php";
+      return;
  }
- 
+ if(empty($_SESSION["cart"])){
+      echo '<h2>Checkout</h2><p>Your shopping cart is empty. <a href="' . $base_url . 'products">Continue shopping</a></p>';
+      return;
+ }
 ?>
 	<h2>Checkout</h2>
 
@@ -20,7 +24,7 @@
 
 				Full Name (must be same as on your credit card):  
 
-                  <input type="text"  style="width:300px;" value="<?php echo $_SESSION["customer_name"]; ?>" class="input_field" name="fullname" readonly required/>
+                  <input type="text"  style="width:300px;" value="<?php echo e($_SESSION["customer_name"]); ?>" class="input_field" name="fullname" readonly required/>
 
                 <br />
 
@@ -54,7 +58,7 @@
 
             	E-MAIL
 
-				<input type="text"  style="width:300px;"  value="" class="input_field" name="email" id="email" required/>
+				<input type="email"  style="width:300px;"  value="" class="input_field" name="email" id="email" required/>
 
                 <br />
 
@@ -64,7 +68,7 @@
 
 				<span style="font-size:10px">Please, specify your reachable phone number. YOU MAY BE GIVEN A CALL TO VERIFY AND COMPLETE THE ORDER.</span>
 
-                <input type="text"  style="width:300px;"  value="" class="input_field" name="phone" id="phone"/>
+                <input type="text"  style="width:300px;"  value="" class="input_field" name="phone" id="phone" required/>
 
             </div>
 
@@ -78,7 +82,7 @@
 
             
 
-            <p> Here it is the list of shoes you were order, check it. If you want to update the cart go to <a href="shoppingcart.php"> Cart </a> .. </p>
+            <p> Here it is the list of shoes you were order, check it. If you want to update the cart go to <a href="index.php?shoppingcart"> Cart </a> .. </p>
 
             
 
@@ -105,17 +109,17 @@
 			     $no=1;
 				 $total=0;
 			     for ($i=0;$i<=count($_SESSION["cart"])-1;$i++) {
-			       $shoesobj=new shoes($_SESSION["cart"][$i]["shoes_id"]);
+			       $shoesobj=new shoes((int)$_SESSION["cart"][$i]["shoes_id"]);
 			   ?>  
               <tr>
 
                 <td><?php echo $no; ?></td>
 
-                <td><a href="index.php?detail&shoes_id=<?php echo $shoesobj->shoes_id(); ?>"><img width="80" src="<?php echo $display_image_url . $shoesobj->maskot_image($shoesobj->shoes_id()); ?>"></a></td>
+                <td><a href="productsdetail/<?php echo (int)$shoesobj->shoes_id(); ?>"><img width="80" alt="" src="<?php echo e(shoes_image_url($shoesobj->maskot_image($shoesobj->shoes_id()))); ?>"></a> <?php echo e($shoesobj->shoes_name()); ?></td>
 
                 <td><strong><?php echo "Rp.&nbsp;" . number_format($shoesobj->price(),2,",","."); ?></strong></td>
 
-                <td><?php echo $_SESSION["cart"][$i]["qty"]; ?></td>
+                <td><?php echo (int)$_SESSION["cart"][$i]["qty"]; ?></td>
                 <?php
 				  $subtotal=$shoesobj->price() * $_SESSION["cart"][$i]["qty"];
 				?>  
@@ -137,7 +141,7 @@
 
             
 
-            <h4>TOTAL AMOUNT: <strong>Rp. <?php echo number_format($total,2,",","."); ?><input type="hidden" name="total_price" id="total_price" value="<?php echo $total; ?>" /></strong></h4>
+            <h4>TOTAL AMOUNT: <strong>Rp. <?php echo number_format($total,2,",","."); ?></strong></h4>
              <?php } ?>
 			<?php } ?>
 

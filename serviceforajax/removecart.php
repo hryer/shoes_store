@@ -1,10 +1,8 @@
 <?php 
-	ob_start();
-	session_start();
-	ob_end_clean();
-
 	include("../config/config.php");
 	include("../classes/shoppingcart.php");
+
+	shoes_session_start();
 
 	if(isset($_POST["shoes_id"])){
 		// print_r($_POST["shoes_id"]);
@@ -14,4 +12,3 @@
 		$cart->removecart($_POST["shoes_id"]);
 		echo $cart->gettotalqty();
 	}
- ?>

@@ -1,34 +1,17 @@
 <?php
+include "config/config.php";
+include "classes/utility.php";
+include "classes/database.php";
+include "classes/shoes.php";
+include "classes/customer.php";
+include "classes/shoppingcart.php";
 
-ob_start();
-
-session_start();
-
-ob_end_clean();
-
-//$_SESSION['username'] = isset($_SESSION['username']) ? $_SESSION['username'] : ""; 
-
- ?>
-
-<?php 	include "config/config.php"; 
-		include "classes/utility.php";
-		include "classes/database.php";		
-		include "classes/shoes.php";
-		include "classes/customer.php";
-		include "classes/shoppingcart.php";
-
+shoes_session_start();
 ?>
-	
-
- <?php //include "asset/crypt/cryptographp.fct.php"; ?>
-
-
-
-<?php //$_SESSION['username'] = isset($_SESSION['username']) ? $_SESSION['username'] : NULL; ?>
-
 <!DOCTYPE html>
-
+<html>
 <head>
+	<base href="<?php echo e($base_url); ?>">
 
 	<?php include "layout/head_layout.php"; ?>
 
@@ -38,7 +21,7 @@ ob_end_clean();
 
 <body>
 
-  <img id="preloader" src="<?php echo $base_url;?>asset/loader.gif">
+  <img id="preloader" src="<?php echo $base_url;?>asset/loader.gif" alt="">
 
   <div id="body_wrapper">
 
@@ -74,7 +57,7 @@ ob_end_clean();
 
                 	<input type="hidden" name="products"/>
 
-                  <input type="text" value="" name="s" id="s" title="keyword" onfocus="clearText(this)" onblur="clearText(this)" class="txt_field" />
+                  <input type="text" value="<?php echo e($_GET['s'] ?? ''); ?>" name="s" id="s" title="keyword" class="txt_field" />
 
                   <input type="submit" name="" value="" alt="Search" id="searchbutton" title="Search" class="sub_btn"  />
 
@@ -255,9 +238,7 @@ ob_end_clean();
 
 					
 
-				}else if(isset($_GET["getcustomer"])){
-					include("getcustomer.php");
-				} else {
+				}else {
 
 					include "layout/home_layout.php";
 
@@ -368,7 +349,7 @@ ob_end_clean();
 		$.ajax({
 			type:"POST",
 			url:"<?php echo $base_url; ?>serviceforajax/editcart.php",
-			data:"shoes_id=" + shoes_id + "&qty=" + qty,
+			data:{shoes_id: shoes_id, qty: qty},
 			beforeSend: function(){
 				$("#preloader").fadeIn(1000);
 			},
@@ -385,7 +366,7 @@ ob_end_clean();
 		$.ajax({
 			type:"POST",
 			url:"<?php echo $base_url; ?>serviceforajax/removecart.php",
-			data:"shoes_id=" + shoes_id,
+			data:{shoes_id: shoes_id},
 			beforeSend: function(){
 				$("#preloader").fadeIn(800);
 			},
@@ -430,7 +411,7 @@ ob_end_clean();
 	 		$.ajax({
 	 			type:"POST",
 	 			url:"<?php echo $base_url; ?>serviceforajax/ceklogin.php",
-	 			data:"username=" + $("#username").val() + "&password=" + $("#password").val()+"&level=user",
+	 			data:{username: $("#username").val(), password: $("#password").val(), level: "user"},
 	 			beforeSend: function(){
 	 				$("#preloader").fadeIn(1500);
 	 			},
@@ -439,7 +420,7 @@ ob_end_clean();
 	 				if(resdata!="failed"){
 	 					$("#login_box").hide();
 	 					$("#login_info").show();
-	 					$("#customer_name_active").html(resdata);
+	 					$("#customer_name_active").text(resdata);
 	 				}else{
 	 					$("#login_error").show();
 	 				}
@@ -465,7 +446,7 @@ ob_end_clean();
 	 	$.ajax({
 	 		type:"POST",
 	 		url:"<?php echo $base_url; ?>serviceforajax/addtocart.php",
-	 		data:"shoes_id=" + $(this).attr("shoes-id") + "&qty=" + qty,
+	 		data:{shoes_id: $(this).attr("shoes-id"), qty: qty},
 	 		beforeSend: function(){
 	 			$("#preloader").fadeIn(1500);
 	 		},
@@ -498,12 +479,19 @@ ob_end_clean();
 	 });
 	 // endclearcart
 
+	 // update all quantities in the cart
+	 $("#updateallcart").click(function(){
+	 	$(".editcart").each(function(){
+	 		var id = $(this).attr("shoes-id");
+	 		editcart(id, $("#qty" + id).val());
+	 	});
+	 });
+
 	 // start showcart
-	 showcart();
+	 if($("#shoppingcarttable").length){ showcart(); }
 	 // end showcart
 
 	 // start removecart
-	 removecart($(this).attr("shoes-id"));
 	 // end removecart
   });	
    	 

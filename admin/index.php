@@ -1,20 +1,23 @@
-<?php 
+<?php
   include("../config/config.php");
+  shoes_session_start();
+  if(!empty($_SESSION["admin"])){
+    header("Location: admin.php");
+    exit;
+  }
 ?>
-
 <!DOCTYPE html>
-
-
-
+<html>
 <head>
+  <meta charset="utf-8">
 
   
 
   <title>Administrator Kuy Shoes Store</title>
 
-  <link rel="stylesheet" href="<?php echo $base_url; ?>/css/loginstyle.css">
+  <link rel="stylesheet" href="<?php echo $base_url; ?>css/loginstyle.css">
 
-  <script type="text/javascript" src="<?php echo $base_url; ?>/js/jquery-2.0.3.min.js"></script>
+  <script type="text/javascript" src="<?php echo $base_url; ?>js/jquery-2.0.3.min.js"></script>
   <script>
   function loginformvalidation(){
         if($("#username").val()==""){
@@ -40,7 +43,7 @@
             $.ajax({
               type:"POST",
               url:"<?php echo $base_url; ?>serviceforajax/ceklogin.php",
-              data:"username=" + $("#username").val() + "&password=" + $("#password").val()+"&level=admin",
+              data:{username: $("#username").val(), password: $("#password").val(), level: "admin"},
               beforeSend: function(){
                 $("#preloader").fadeIn(1500);
               },
@@ -50,7 +53,7 @@
                 window.location.href="admin.php";
               }
               else{
-                alert(resdata);
+                $("#success").text("Wrong username or password.").css("color", "#c00");
               }
               }
 
@@ -64,7 +67,6 @@
 
   
 
-  <!--[if lt IE 9]><script src="//html5shim.googlecode.com/svn/trunk/html5.js"></script><![endif]-->
 
 </head>
 
@@ -78,7 +80,7 @@
 
       
 
-      <form method="post" action="config/login_process.php">
+      <form method="post" action="index.php">
 
         <p><input type="text" id="username" name="username" value="" placeholder="Username or Email"></p>
 
@@ -108,7 +110,13 @@
 
     <div class="login-help" >
 
-     
+      <div id="demo_login" style="margin:0 auto; width:310px; padding:10px 20px; border:1px dashed rgba(255,255,255,0.7); border-radius:3px; text-align:left; font-size:12px; line-height:18px;">
+        <strong>Demo</strong> &ndash; admin account<br>
+        Username: <code>demo</code> &nbsp; Password: <code>demo1234</code><br>
+        <a href="javascript:" id="demo_fill" onclick="$('#username').val('demo'); $('#password').val('demo1234'); return false;">Fill in demo login</a>
+        &nbsp;|&nbsp; <a href="<?php echo $base_url; ?>">Back to the store</a><br>
+        <span style="opacity:0.8">The demo data is reset every night.</span>
+      </div>
 
       <p hidden=true>Forgot your password? <a href="#">Click here to reset it</a>.</p>
 

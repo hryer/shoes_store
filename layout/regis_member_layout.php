@@ -1,4 +1,3 @@
- <script src='https://www.google.com/recaptcha/api.js'></script>
        <style>
 		
 		#contact_form form label { width: 150px; }
@@ -37,9 +36,9 @@
 
                          
 
-                        <label><font color="#FF0000">*</font> Gender : </label><input required type="radio" name="gender" value="male">Male
+                        <label><font color="#FF0000">*</font> Gender : </label><input required type="radio" name="gender" value="Male">Male
 
-<input type="radio" name="gender" value="female">Female
+<input type="radio" name="gender" value="Female">Female
 
                         <div class="cleaner h10"></div>
 
@@ -55,9 +54,6 @@
 
                         <div class="cleaner h10"></div>
 
-                          <div class="g-recaptcha" data-sitekey="6LfcGCMUAAAAAN6jF2jjWRrgVh5Q2CX4kXMvTh2k"></div>
-                        
-                        <div class="cleaner h10"></div>
 
                         </div><!-- left field -->
 

@@ -1,0 +1,9 @@
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	RewriteRule ^home/?$ index.php?home [NC,L,QSA]
+	RewriteRule ^products/?$ index.php?products [NC,L,QSA]
+	RewriteRule ^about/?$ index.php?about [NC,L,QSA]
+	RewriteRule ^faqs/?$ index.php?faqs [NC,L,QSA]
+	RewriteRule ^contact/?$ index.php?contact [NC,L,QSA]
+	RewriteRule ^productsdetail/([0-9]+)/?$ index.php?detail&shoes_id=$1 [NC,L,QSA]
+</IfModule>

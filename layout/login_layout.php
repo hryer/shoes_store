@@ -3,7 +3,7 @@
      <div>Halo selamat Datang , </div> 
      <div><span id="customer_name_active">
           <?php if(isset($_SESSION["customer_name"])){?>
-            <?php echo $_SESSION["customer_name"]; ?>
+            <?php echo e($_SESSION["customer_name"]); ?>
           <?php } ?></span></div>
      <div>
        <a href="process/logout.php" style="margin-right:10px;">Log Out</a>
@@ -21,9 +21,7 @@
 
                 <div id="login_form" class="content" style="width:222px;">
 
-                <form action="process/submit_login.php" method="post" name="contact">
-
-                  <input type="hidden" value="<?php echo $_SERVER['REQUEST_URI'] ?>" name="this_location"  />
+                <form action="javascript:" method="post" name="contact" onsubmit="$('#login_submit').click(); return false;">
 
                   <label> Username : </label>
 
@@ -48,9 +46,16 @@
                  <div class="cleaner h10"></div>
 
                  
-                <span id="login_error" class="error" style="color:#F00" >
+                <div id="demo_login" style="border:1px dashed #999; background:#fff; padding:6px 8px; margin:0 0 10px; font-size:11px; line-height:16px;">
+                  <strong>Demo</strong> &ndash; customer account<br />
+                  Username: <code>demo</code><br />
+                  Password: <code>demo1234</code><br />
+                  <a href="javascript:" id="demo_fill" onclick="$('#username').val('demo'); $('#password').val('demo1234'); return false;">Fill in demo login</a>
+                </div>
 
-                Email/Password error!<br />please log in again..
+                <span id="login_error" class="error" style="color:#F00; display:none;" >
+
+                Username/Password error!<br />please log in again..
 
                 </span>
 

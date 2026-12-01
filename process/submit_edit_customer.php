@@ -1,86 +1,86 @@
-<?php
-	session_start();
-	//submit edit customer
-	
-	include "../config/config.php";
-	
-	$customer_id= $_SESSION['customer_id'];
-	$name 		= htmlentities($_POST["fullname"],	ENT_QUOTES);
-	$email 		= htmlentities($_POST["email"], 	ENT_QUOTES);
-	$phone 		= htmlentities($_POST["phone"], 	ENT_QUOTES);
-	$gender 	= htmlentities($_POST["sex"],		ENT_QUOTES);
-	$address 	= htmlentities($_POST["address"],	ENT_QUOTES);
-	$post_code 	= htmlentities($_POST["post_code"], ENT_QUOTES);
-	$country 	= htmlentities($_POST["country"],	ENT_QUOTES);
-	$province 	= htmlentities($_POST["province"],	ENT_QUOTES);
-	$city 		= htmlentities($_POST["city"],		ENT_QUOTES);
-	$username 	= htmlentities($_POST["username"], 	ENT_QUOTES);
-	$password 	= md5($_POST["password"]);
-	$cpassword	= md5($_POST["cpassword"]);
-	
-	$flag = 0;
-	
-	if(empty($name) || empty($email) || empty($phone) || empty($gender)|| empty($address)|| empty($post_code)|| empty($country)|| empty($province)|| empty($city)|| empty($username))
-	{
-		$flag = 1 ;
-			
-	}
-	if(!is_numeric($post_code) || !is_numeric($phone))
-	{
-		$flag = 1;	
-	}
-	if($password != $cpassword)
-	{
-		$flag = 1;
-	}
-	
-	
-	if($flag == 0)
-	{
-		if($password == md5(""))
-		{
-		  $sql = "UPDATE ms_customer SET
-		  customer_name 	= '$name'		,
-		  customer_email 	= '$email'		,
-		  phone_no 			= '$phone'		,
-		  gender			= '$gender'		,
-		  customer_address	= '$address'	,
-		  post_code			= '$post_code'	,
-		  country			= '$country'	,
-		  city				= '$city'		,
-		  province			= '$province'	,
-		  username			= '$username'	,
-		  
-		  create_date		= now() 
-		  where 
-		  customer_id 		= $customer_id ";
-		}
-		else
-		{
-		$sql = "UPDATE ms_customer SET
-		  customer_name 	= '$name'		,
-		  customer_email 	= '$email'		,
-		  phone_no 			= '$phone'		,
-		  gender			= '$gender'		,
-		  customer_address	= '$address'	,
-		  post_code			= '$post_code'	,
-		  country			= '$country'	,
-		  city				= '$city'		,
-		  province			= '$province'	,
-		  username			= '$username'	,
-		  password 			= '$password'	,
-		  create_date		= now() 
-		  where 
-		  customer_id 		= $customer_id ";
-		}
-		
-		$query = mysql_query($sql,$connection) or die(mysql_error());
-		header("location:../index.php?customer_detail&sucessed");
-	}
-	else
-	{
-		header("location:../index.php?customer_detail&error");
-	}
-
-
-?>
+<?php
+	//submit edit customer
+	include "../config/config.php";
+	include "../classes/database.php";
+
+	shoes_session_start();
+
+	if($_SERVER["REQUEST_METHOD"] !== "POST" || empty($_SESSION['customer_id'])){
+		shoes_redirect("index.php?nologin");
+	}
+
+	$customer_id = (int)$_SESSION['customer_id'];
+	$in = function($key){ return trim((string)($_POST[$key] ?? "")); };
+
+	$name 		= $in("fullname");
+	$email 		= $in("email");
+	$phone 		= $in("phone");
+	$gender 	= strcasecmp($in("sex"), "Female") == 0 ? "Female" : "Male";
+	$address 	= $in("address");
+	$post_code 	= $in("post_code");
+	$country 	= $in("country");
+	$province 	= $in("province");
+	$city 		= $in("city");
+	$username 	= $in("username");
+	$password 	= (string)($_POST["password"] ?? "");
+	$cpassword	= (string)($_POST["cpassword"] ?? "");
+
+	$flag = 0;
+
+	if($name === "" || $email === "" || $phone === "" || $address === "" || $post_code === "" || $country === "" || $province === "" || $city === "" || $username === "")
+	{
+		$flag = 1 ;
+	}
+	if(!ctype_digit($post_code) || !ctype_digit($phone) || strlen($phone) > 18 || strlen($post_code) > 9)
+	{
+		$flag = 1;
+	}
+	if($password !== $cpassword)
+	{
+		$flag = 1;
+	}
+
+	$db = new database(true);
+	$current = $db->db_getonerow("SELECT username FROM ms_customer WHERE customer_id=?", array($customer_id));
+	if($current == NULL){
+		shoes_redirect("index.php?nologin");
+	}
+
+	// the shared demo account keeps its credentials
+	if(shoes_is_demo_customer($current["username"])){
+		$username = $current["username"];
+		$password = "";
+	}
+
+	// username must stay unique
+	if($db->db_getonerow("SELECT customer_id FROM ms_customer WHERE username=? AND customer_id<>?", array($username, $customer_id)) != NULL){
+		$flag = 1;
+	}
+
+	if($flag == 0)
+	{
+		$data = array(
+			"customer_name" => $name,
+			"customer_email" => $email,
+			"phone_no" => $phone,
+			"gender" => $gender,
+			"customer_address" => $address,
+			"post_code" => (int)$post_code,
+			"country" => mb_substr($country, 0, 20),
+			"city" => $city,
+			"province" => $province,
+			"username" => $username,
+		);
+		if($password !== "")
+		{
+			$data["password"] = password_hash($password, PASSWORD_DEFAULT);
+		}
+
+		$db->db_update("ms_customer", $data, "customer_id=?", array($customer_id));
+		$_SESSION["customer_name"] = $name;
+		shoes_redirect("index.php?customer_detail&sucessed");
+	}
+	else
+	{
+		shoes_redirect("index.php?customer_detail&error");
+	}

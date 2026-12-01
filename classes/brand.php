@@ -3,7 +3,7 @@
 	class brand extends database{
 		private $sql = "SELECT * FROM ms_brand";
 
-		function __construct($root){
+		function __construct($root=false){
 			parent::__construct($root);
 
 		}
@@ -24,7 +24,7 @@
 					}else{
 						$selected = false;
 					}
-					$result = $result . $utility_obj->createoption($rows["brand_id"],$rows["brand_name"],$selected);
+					$result = $result . $utility_obj->createoption($rows["brand_id"],e($rows["brand_name"]),$selected);
 				}
 			}
 

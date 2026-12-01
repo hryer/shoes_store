@@ -20,15 +20,15 @@
 			parent::__construct($root);
 
 			if($shoes_id!=""){
-				$sqlc=$this->sql . "WHERE ms.shoes_id=" . $shoes_id;
+				$sqlc=$this->sql . "WHERE ms.shoes_id=?";
 
 				// call fucntion db_getonerow() from parent
-				$query=parent::db_getonerow($sqlc);
+				$query=parent::db_getonerow($sqlc, array((int)$shoes_id));
 
 				if($query != NULL){
 					$this->_shoes_id 	= $query["shoes_id"];
 					$this->_brand_id 	= $query["brand_id"];
-					$this->_brand_name	= $query["shoes_name"];
+					$this->_brand_name	= $query["brand_name"];
 					$this->_shoes_name 	= $query["shoes_name"];
 					$this->_description = $query["description"];
 					$this->_price		= $query["price"];
@@ -95,8 +95,8 @@
 			$result="";
 
 			if($shoes_id>0){
-				$sql = "SELECT image_name FROM ms_shoes_image WHERE maskot=1 AND shoes_id=" . $shoes_id;
-				$query = parent::db_getonerow($sql);
+				$sql = "SELECT image_name FROM ms_shoes_image WHERE maskot=1 AND shoes_id=? ORDER BY image_id DESC LIMIT 1";
+				$query = parent::db_getonerow($sql, array((int)$shoes_id));
 				if($query != NULL){
 					$result = $query["image_name"];
 				}
@@ -108,8 +108,8 @@
 			$result =  array();
 			$cek = new utility();
 			if($shoes_id>0){
-				$sql = "SELECT image_name FROM ms_shoes_image WHERE maskot=0 AND shoes_id=" . $shoes_id;
-				$query = parent::db_queryresult($sql);
+				$sql = "SELECT image_name FROM ms_shoes_image WHERE maskot=0 AND shoes_id=? ORDER BY image_id";
+				$query = parent::db_queryresult($sql, array((int)$shoes_id));
 				if(!$cek->isarrayempty($query)){
 					$result = $query;
 				}
@@ -120,24 +120,27 @@
 		function get_all($brand_id=0,$exshoes_id=0){
 			$result = NULL;
 			$sql = $this->sql;
+			$where = array();
+			$params = array();
 
 			if($brand_id>0){
-				$sql = $sql . "WHERE ms.brand_id=" . $brand_id . " ";
-
+				$where[] = "ms.brand_id=?";
+				$params[] = (int)$brand_id;
 			}
 
 			if($exshoes_id > 0){
 				// tidak sama dengan di sql <>
-				if(strpos($sql,"WHERE")>-1) {
-					$sql = $sql . "AND ms.shoes_id<>" . $exshoes_id;
-				}else{
-					$sql = $sql . "WHERE ms.shoes_id<>" . $exshoes_id;
-				}
+				$where[] = "ms.shoes_id<>?";
+				$params[] = (int)$exshoes_id;
+			}
+
+			if($where){
+				$sql = $sql . "WHERE " . implode(" AND ", $where);
 			}
 
 			$sql = $sql . " ORDER BY shoes_id desc";
 
-			$query=parent::db_queryresult($sql);
+			$query=parent::db_queryresult($sql, $params);
 			$utility_obj = new utility();
 			if(!$utility_obj->isarrayempty($query)){
 				$result = $query;

@@ -1,20 +1,23 @@
 <?php 
     if(isset($_GET["shoes_id"])){
-      IF($_GET["shoes_id"]!="" && is_numeric($_GET["shoes_id"])){
-      $shoes_obj = new shoes($_GET["shoes_id"]);
+      IF($_GET["shoes_id"]!="" && ctype_digit((string)$_GET["shoes_id"])){
+      $shoes_obj = new shoes((int)$_GET["shoes_id"]);
       $utility_obj = new utility();
-    
+      if($shoes_obj->shoes_id() == 0){
+        echo "<h2>Product not found</h2>";
+      } else {
 
  ?>
 
-      	<h2><?php echo $shoes_obj->shoes_name(); ?></h2>
+      	<h2><?php echo e($shoes_obj->shoes_name()); ?></h2>
 
             <div class="content_half float_l">
 
         
 
-        	 <a title="Product Name"  rel='lightbox[roadtrip]' href='<?php echo $display_image_url . $shoes_obj->maskot_image($shoes_obj->shoes_id()); ?>' >
-               <img width="300" height="225" src="<?php echo $display_image_url . $shoes_obj->maskot_image($shoes_obj->shoes_id());  ?>" />
+        	 <?php $main_img = shoes_image_url($shoes_obj->maskot_image($shoes_obj->shoes_id())); ?>
+        	 <a title="<?php echo e($shoes_obj->shoes_name()); ?>"  rel='lightbox[roadtrip]' href='<?php echo e($main_img); ?>' >
+               <img width="300" height="225" src="<?php echo e($main_img); ?>" alt="<?php echo e($shoes_obj->shoes_name()); ?>" />
              </a>
               
             
@@ -23,22 +26,14 @@
                 <?php 
                   $shoes_img = $shoes_obj->get_image($shoes_obj->shoes_id());
                 
-                  if (!$utility_obj->isarrayempty($shoes_img)>0){
+                  if (!empty($shoes_img)){
                     
                  ?> 
 
                    <?php foreach ($shoes_img as $rowimg) {
                      ?> 
-                     <?php  
-                            // buat ngambil string setelah titik
-                            $fileext=strchr($rowimg["image_name"],".");
-                            // rtrim ngambil sisa dari yang dicari
-                            $filename=rtrim($rowimg["image_name"],$fileext);
-
-                            $filetb=$filename . "_small" . $fileext;
-                             ?>
-                    <a title="Product Name"  rel='lightbox[roadtrip]' href='<?php echo $display_image_url . $rowimg["image_name"]; ?>' >
-                       <img  rel="lightbox[roadtrip]" class="detail_img" src="<?php echo $display_image_url . $filetb; ?>"" alt="image" />
+                    <a title="<?php echo e($shoes_obj->shoes_name()); ?>"  rel='lightbox[roadtrip]' href='<?php echo e(shoes_image_url($rowimg["image_name"])); ?>' >
+                       <img class="detail_img" src="<?php echo e(shoes_image_url($rowimg["image_name"], true)); ?>" alt="image" />
                      </a>
                     <?php } ?>
                   <?php } ?>
@@ -49,7 +44,7 @@
 
             </div>
 
-            <script type="text/javascript" src="js/plus_minus.js"></script>
+            <script type="text/javascript" src="<?php echo $base_url; ?>js/plus_minus.js"></script>
 
             <div class="content_half float_r">
 
@@ -75,7 +70,7 @@
 
                         <td>Manufacturer:</td>
 
-                        <td><?php echo $shoes_obj->brand_name(); ?></td>
+                        <td><?php echo e($shoes_obj->brand_name()); ?></td>
 
                     </tr>
 
@@ -85,11 +80,11 @@
 
                         <td>
 
-                        <input type="button" value=" - " onclick="minus()" id="plus" >
+                        <input type="button" value=" - " onclick="minus()" id="minus" >
 
                        		<input type="text" value="1" style="width: 20px; text-align: right" name="qty" id="qty"/>
 
-                        <input type="button" value=" + " onClick="plus()" id="minus">
+                        <input type="button" value=" + " onClick="plus()" id="plus">
 
                         </td>
 
@@ -106,7 +101,7 @@
 
                   	  <h5>Product Description</h5>
 
-                        <p><?php echo $shoes_obj->description(); ?></p>	
+                        <p><?php echo nl2br(e($shoes_obj->description())); ?></p>	
 
                   </div>
                 <a style="float:right; margin-right:90px;" href="javascript:" class="addtocart" id="aaxx" shoes-id="<?php echo $shoes_obj->shoes_id();  ?>"></a>
@@ -138,11 +133,11 @@
         	<div class="product_box">
               
              
-            	<a href="#">
-              <img src=" <?php echo $display_image_url . $shoes_obj->maskot_image($rowsame["shoes_id"]); ?>" alt="">
+            	<a href="<?php echo $base_url;?>productsdetail/<?php echo (int)$rowsame["shoes_id"]; ?>">
+              <img src="<?php echo e(shoes_image_url($shoes_obj->maskot_image($rowsame["shoes_id"]))); ?>" alt="" width="200" height="150">
               </a>
 
-                 <h3><?php echo $rowsame["shoes_name"]; ?></h3>
+                 <h3><?php echo e($rowsame["shoes_name"]); ?></h3>
 
                 <p class="product_price">Rp. <?php echo number_format($rowsame["price"],2,",","."); ?></p>
 
@@ -159,6 +154,6 @@
             }
               }
                   }
-
+            }
             } ?>
 

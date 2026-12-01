@@ -31,8 +31,8 @@
 				$selectedstr = "selected";
 			}
 
-			$theoptions = "<option value='" . $thevalue . "' " . $selectedstr . ">";
-			$theoptions = $theoptions . $thelable . "</options>";
+			$theoptions = "<option value='" . e($thevalue) . "' " . $selectedstr . ">";
+			$theoptions = $theoptions . $thelable . "</option>";
 
 			return $theoptions;
 

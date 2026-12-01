@@ -1,28 +1,13 @@
-<?php 
-
+<?php
 	// ini adalah logout
+	include("../config/config.php");
 
-	ob_start();
-
-	session_start();
-
-	ob_end_clean();
-	
+	shoes_session_start();
 
 	//menghapus sesion
-
-	session_destroy();
-
 	unset($_SESSION['username']);
-
 	unset($_SESSION['customer_id']);
-
 	unset($_SESSION['customer_name']);
 
-	
-
 	//kembali ke index.php
-
-	header("location:../index.php");
-
-?>
+	shoes_redirect("index.php");

@@ -9,7 +9,7 @@
 
                 	<p>Thank's, you have succesfully registered and become of our precious member.You can see more of our <a href="index.php?products">product</a> or proceed to 
 
-                    <a href="checkout.php">checkout</a></p>
+                    <a href="index.php?checkout">checkout</a></p>
 
                 </div>
 

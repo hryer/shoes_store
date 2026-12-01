@@ -1,23 +1,28 @@
-<?php /*session_start(); 
-
-include "config/authentification.php"; */ 
-
-
-
+<?php
 include("../config/config.php");
-// include("../config/database_config.php");
 include("../classes/utility.php");
 include("../classes/database.php");
 include("../classes/shoes.php");
-include("../classes/brand.php"); 
-  ob_start();
-  session_start();
-  ob_end_clean();
-  if(empty($_SESSION["admin"])){
-    header("location:index.php");
-  }
-?>
+include("../classes/brand.php");
 
+shoes_session_start();
+if(empty($_SESSION["admin"])){
+  header("Location: index.php");
+  exit;
+}
+
+// only known modules can be included
+$admin_pages = array("brand", "product", "customer", "order", "user_group", "user_admin");
+$admin_p = $_GET["p"] ?? "product";
+if(!in_array($admin_p, $admin_pages, true)){
+  $admin_p = "product";
+}
+
+// form posts (handled before any output so they can redirect)
+if($_SERVER["REQUEST_METHOD"] === "POST" && $admin_p === "brand"){
+  include($adminlayoutmodule_url . "brand_layout/brand_action.php");
+}
+?>
 <!doctype html>
 
 <html>
@@ -30,9 +35,9 @@ include("../classes/brand.php");
 
     
 
-    <link rel="stylesheet" type="text/css" href="<?php echo $base_url; ?>/css/cmsstyle.css">
+    <link rel="stylesheet" type="text/css" href="<?php echo $base_url; ?>css/cmsstyle.css">
 
-    <link rel="stylesheet" type="text/css" href="<?php echo $base_url; ?>/css/ui-lightness/jquery-ui.css">
+    <link rel="stylesheet" type="text/css" href="<?php echo $base_url; ?>css/ui-lightness/jquery-ui.css">
 
     
   </head>
@@ -40,7 +45,7 @@ include("../classes/brand.php");
     
 
   <body>
-    <img src="../asset/loader.gif" id="theloading">
+    <img src="<?php echo $base_url; ?>asset/loader.gif" id="theloading" alt="">
     <div id="cmswrapper">
 
       <div id="header">
@@ -49,11 +54,11 @@ include("../classes/brand.php");
 
          <div id="leftheader">
 
-         <img src="<?php echo $base_url; ?>/images/templatemo_logo.png" width="166" height="24"> </div>
+         <img src="<?php echo $base_url; ?>images/templatemo_logo.png" width="166" height="24"> </div>
 
          <div id="rightheader">
 
-           Welcome <span id="activeuser">Active User</span><br><a href="#">My Account</a>&nbsp;|&nbsp; <a href="config/logout_process.php">logout</a>
+           Welcome <span id="activeuser"><?php echo e($_SESSION["admin"]); ?></span><br><a href="<?php echo $base_url; ?>" target="_blank">View Store</a>&nbsp;|&nbsp; <a href="config/logout_process.php">logout</a>
 
          </div>
 
@@ -157,15 +162,7 @@ include("../classes/brand.php");
 
          <!--- start Right Content -->
            <?php
-		    $admin_page="";
-		    if (isset($_GET["p"])) {
-			 if ($_GET["p"]!="") {	
-			  $admin_page=$_GET["p"] . "_layout/" . $_GET["p"] . "_content.php";
-			  include($adminlayoutmodule_url . $admin_page);
-			 }
-			}
-		    
-			
+		    include($adminlayoutmodule_url . $admin_p . "_layout/" . $admin_p . "_content.php");
 		    ?>
          <!--- end Right Content -->
 
@@ -186,10 +183,10 @@ include("../classes/brand.php");
       </div>
 
     </div> 
-    <script type="text/javascript" language="javascript" src="<?php echo $base_url; ?>/js/jquery-1.9.1.js"></script>
+    <script type="text/javascript" language="javascript" src="<?php echo $base_url; ?>js/jquery-1.9.1.js"></script>
 
-    <script type="text/javascript" language="javascript" src="<?php echo $base_url; ?>/js/jquery-ui.js"></script> 
-    <script type="text/javascript" language="javascript" src="<?php echo $base_url; ?>/js/dropdownmenu.js"></script>
+    <script type="text/javascript" language="javascript" src="<?php echo $base_url; ?>js/jquery-ui.js"></script> 
+    <script type="text/javascript" language="javascript" src="<?php echo $base_url; ?>js/dropdownmenu.js"></script>
 
     <script type="text/javascript" language="javascript">
 
@@ -208,6 +205,7 @@ include("../classes/brand.php");
               $("#dataformplaceholder").fadeIn(1500);
               $("#editshoes").show();
               $("#addshoes").hide();
+              $("#field_upload").show();
               $("#dataformplaceholder h2").html("Edit Product");
 
               var distance = Math.round($("#dataformplaceholder").offset().top-$("body").offset().top);
@@ -220,7 +218,6 @@ include("../classes/brand.php");
             });
 
             $(".linkdelete").click(function(){
-              alert($(this).attr("shoes-id"));
               var yesno;
               yesno = window.confirm("Are you sure to delete this shoes?");
 
@@ -239,19 +236,20 @@ include("../classes/brand.php");
         $.ajax({
           type:"POST",
           url:"<?php echo $base_url; ?>serviceforajax/showdatashoesedit.php",
-          data:"shoes_id=" + shoes_id,
+          data:{shoes_id: shoes_id},
           dataType:"json",
           beforeSend:function(){
             $("#theloading").fadeIn(1000);
           },
           success:function(dataedit){
             $("#theloading").fadeOut(1000);
-            $("#shoes_name").val(dataedit.seme);
+            $("#shoes_name").val(dataedit.shoes_name);
             $("#shoes_id").val(dataedit.shoes_id);
             $("#brand_id").val(dataedit.brand_id);
             $("#price").val(dataedit.price);
             $("#stock").val(dataedit.stock);
             $("#desc").val(dataedit.description);
+            $("#currentimage").html(dataedit.image ? '<img src="' + dataedit.image + '" width="120" alt="">' : '');
 
           }
         });
@@ -261,7 +259,7 @@ include("../classes/brand.php");
         $.ajax({
           type:"POST",
           url:"<?php echo $base_url; ?>serviceforajax/deleteshoes.php",
-          data:"shoes_id=" + shoes_id,
+          data:{shoes_id: shoes_id},
           beforeSend: function(){
             $("#theloading").fadeIn(1000);
           },
@@ -322,21 +320,30 @@ include("../classes/brand.php");
         $("#brand_id").val("");
         $("#price").val("");
         $("#stock").val("");
-        $("#desc").val("");    
+        $("#desc").val("");
+        $("#shoes_image").val("");
+        $("#currentimage").html("");
       }
       $(document).ready(function(){
         
         dropdownmenu();
 
+        //hide dataformplaceholder
+        $("#dataformplaceholder").not(".always-visible").hide();
+
+        // only the product page is driven by ajax
+        if($("#addshoes").length == 0){
+          return;
+        }
+
         // nampilin data shoes
         showshoes();
 
-        //hide dataformplaceholder
-        $("#dataformplaceholder").hide();
-
         $(".add_data").click(function(){
+            clearformshoes();
             $("#addshoes").show();
             $("#editshoes").hide();
+            $("#field_upload").hide();
             $("#dataformplaceholder").fadeIn(1000);
             $("#dataformplaceholder h2").html("Add Product");
 
@@ -353,11 +360,13 @@ include("../classes/brand.php");
             $.ajax({
               type:"POST",
               url:"<?php echo $base_url ?>serviceforajax/addshoes.php",
-              data:"shoes_name=" + $("#shoes_name").val() + "&brand_id=" + $("#brand_id").val() + "&price=" + $("#price").val() + "&stock=" + $("#stock").val() + "&description=" + $("#desc").val() ,
+              data:{shoes_name: $("#shoes_name").val(), brand_id: $("#brand_id").val(), price: $("#price").val(), stock: $("#stock").val(), description: $("#desc").val()},
               beforeSend:function(){
                 $("#theloading").fadeIn(1000);
               },
-              success:function(){
+              success:function(res){
+                $("#theloading").fadeOut(1000);
+                if(res.indexOf("success") < 0){ alert(res); return; }
                 showshoes(); 
                 clearformshoes();
                 $("#dataformplaceholder").fadeOut(1000);
@@ -368,12 +377,47 @@ include("../classes/brand.php");
 
         });
 
+        $("#uploadimage").click(function(){
+          var file = $("#shoes_image")[0].files[0];
+          if(!file){
+            alert("Please choose an image first");
+            return;
+          }
+          var fd = new FormData();
+          fd.append("shoes_id", $("#shoes_id").val());
+          fd.append("shoes_image", file);
+          $.ajax({
+            type:"POST",
+            url:"<?php echo $base_url; ?>serviceforajax/uploadshoesimage.php",
+            data:fd,
+            processData:false,
+            contentType:false,
+            dataType:"json",
+            beforeSend:function(){
+              $("#theloading").fadeIn(1000);
+            },
+            success:function(res){
+              $("#theloading").fadeOut(1000);
+              if(res.ok){
+                $("#currentimage").html('<img src="' + res.image + '" width="120" alt="">');
+                $("#shoes_image").val("");
+              }else{
+                alert(res.error);
+              }
+            },
+            error:function(){
+              $("#theloading").fadeOut(1000);
+              alert("Upload failed");
+            }
+          });
+        });
+
         $("#editshoes").click(function(){
           if(formvalidationshoes() == true){
               $.ajax({
                 type:"POST",
                 url:"<?php echo $base_url; ?>serviceforajax/editshoes.php",
-                data:"shoes_id=" + $("#shoes_id").val() + "&shoes_name=" + $("#shoes_name").val() + "&brand_id=" + $("#brand_id").val() + "&price=" + $("#price").val() + "&stock=" + $("#stock").val() + "&description=" + $("#desc").val(),
+                data:{shoes_id: $("#shoes_id").val(), shoes_name: $("#shoes_name").val(), brand_id: $("#brand_id").val(), price: $("#price").val(), stock: $("#stock").val(), description: $("#desc").val()},
                 beforeSend:function(){
                   $("#theloading").fadeIn(1500);
                 },
