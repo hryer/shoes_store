@@ -1,0 +1,11 @@
+#!/bin/sh
+# Restore the database and the product images to the pristine demo state.
+set -e
+php /opt/shoes/seed.php reset
+rm -rf /tmp/product_display.new
+cp -r /opt/shoes/product_display /tmp/product_display.new
+rm -rf /tmp/product_display.old
+[ -d /tmp/product_display ] && mv /tmp/product_display /tmp/product_display.old
+mv /tmp/product_display.new /tmp/product_display
+rm -rf /tmp/product_display.old
+echo "demo-reset: done"
