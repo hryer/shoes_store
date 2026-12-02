@@ -294,6 +294,8 @@ input[type="radio"] { accent-color: var(--accent); width: 18px; height: 18px; ma
   .table--stack td.actions { justify-content: flex-end; padding-top: var(--space-2); }
   .table--stack td.actions::before { content: none; }
   .table--stack tbody tr:hover td { background: none; }
+  .table--stack tr.is-selected { background: var(--accent-soft); }
+  .table--stack tr.is-selected td { background: none; }
   .table--stack tfoot tr { background: var(--paper); }
   .table--stack tfoot td { background: none; border: 0; }
   .table--stack td:empty { display: none; }
@@ -478,6 +480,7 @@ input[type="radio"] { accent-color: var(--accent); width: 18px; height: 18px; ma
 /* catalog */
 .catalog-toolbar { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-5); }
 .chip-scroller { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: var(--space-2); scrollbar-width: thin; }
+@media (min-width: 900px) { .chip-scroller { flex-wrap: wrap; overflow: visible; } }
 .result-meta { color: var(--ink-2); margin: 0; }
 
 /* ---------- product detail ---------- */
