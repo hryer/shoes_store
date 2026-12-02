@@ -1,0 +1,66 @@
+# Runs the Playwright e2e suite against the Docker image on every pull request.
+name: E2E tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP syntax check
+        run: |
+          docker run --rm -v "$PWD":/app -w /app php:8.3-cli \
+            sh -c 'find . -name "*.php" -not -path "./.git/*" -not -path "./tests/*" -print0 | xargs -0 -n1 php -l > /dev/null'
+
+      - name: Start MySQL and the app
+        run: |
+          docker network create e2e
+          docker run -d --name db --network e2e -e MYSQL_ROOT_PASSWORD=root \
+            -e MYSQL_DATABASE=shoes_store -e MYSQL_USER=shoes_store -e MYSQL_PASSWORD=secret mysql:8.4
+          docker build -t shoes-store .
+          docker run -d --name web --network e2e -p 127.0.0.1:8080:8080 \
+            -e DB_HOST=db -e DB_NAME=shoes_store -e DB_USER=shoes_store -e DB_PASSWORD=secret \
+            --read-only --tmpfs /tmp shoes-store
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:8080/ | grep -q "New arrivals" && exit 0
+            sleep 2
+          done
+          docker logs web
+          exit 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Install Playwright
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the suite
+        working-directory: tests/e2e
+        env:
+          BASE_URL: http://127.0.0.1:8080/
+        run: npx playwright test
+
+      - name: App logs
+        if: failure()
+        run: docker logs web | tail -200
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: tests/e2e/test-results
+          retention-days: 7
