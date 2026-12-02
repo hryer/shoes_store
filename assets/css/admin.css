@@ -20,7 +20,7 @@
 }
 
 /* ---------- shell ---------- */
-.admin-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.admin-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; background: linear-gradient(to right, var(--surface) 247px, var(--line) 247px, var(--line) 248px, transparent 248px); }
 .admin-side {
   background: var(--surface); border-right: 1px solid var(--line); padding: var(--space-5) var(--space-4);
   display: flex; flex-direction: column; gap: var(--space-5); position: sticky; top: 0; height: 100vh; overflow-y: auto;
@@ -65,7 +65,7 @@
 .table tr.is-selected td { background: var(--accent-soft); }
 
 @media (max-width: 900px) {
-  .admin-shell { grid-template-columns: minmax(0, 1fr); }
+  .admin-shell { grid-template-columns: minmax(0, 1fr); background: none; }
   .admin-side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: var(--space-3) var(--space-4); gap: var(--space-3); }
   .admin-side__top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
   .admin-nav { display: flex; gap: var(--space-1); overflow-x: auto; padding-bottom: var(--space-1); }

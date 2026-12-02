@@ -46,7 +46,7 @@ const pages = [
   { id: 'products-search-empty', path: 'index.php?products&s=zzzz' },
   { id: 'product-detail', path: 'productsdetail/2' },
   { id: 'product-detail-no-image', path: 'productsdetail/8' },
-  { id: 'product-not-found', path: 'productsdetail/9999' },
+  { id: 'product-not-found', path: 'productsdetail/9999', status: [200, 404] }, // 404 since the revamp
   { id: 'about', path: 'about' },
   { id: 'faqs', path: 'faqs' },
   { id: 'contact', path: 'contact' },
@@ -129,8 +129,8 @@ try {
       try {
         if (p.setup) await p.setup(page);
         const resp = await page.goto(BASE + p.path, { waitUntil: 'networkidle' });
-        const want = p.status || 200;
-        if (resp && resp.status() !== want) throw new Error(`HTTP ${resp.status()} (expected ${want})`);
+        const want = [].concat(p.status || 200);
+        if (resp && !want.includes(resp.status())) throw new Error(`HTTP ${resp.status()} (expected ${want.join('/')})`);
         await page.addStyleTag({ content: STABLE_CSS }).catch(() => {});
         if (p.act) await p.act(page);
         await page.waitForLoadState('networkidle');

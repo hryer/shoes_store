@@ -242,7 +242,6 @@ CREATE TABLE IF NOT EXISTS `ms_shoes_image` (
 --
 
 INSERT INTO `ms_shoes_image` (`image_id`, `shoes_id`, `image_name`, `image_size`, `image_type`, `maskot`, `ip_address`, `datetime`) VALUES
-(77, 10, 'addidas-google_style-090214023114.jpeg', 87216, 'image/jpeg', 0, '124.6.36.69', '2014-02-09 02:31:14'),
 (78, 11, 'kael-flying_dutch_sneakers-090214111537.jpeg', 9640, 'image/jpeg', 0, '114.79.49.7', '2014-02-09 11:15:37'),
 (79, 11, 'kael-flying_dutch_sneakers-090214111543.jpeg', 36072, 'image/jpeg', 0, '114.79.49.7', '2014-02-09 11:15:43'),
 (80, 11, 'kael-flying_dutch_sneakers-090214111548.jpeg', 28628, 'image/jpeg', 0, '114.79.49.7', '2014-02-09 11:15:48'),
@@ -269,9 +268,7 @@ INSERT INTO `ms_shoes_image` (`image_id`, `shoes_id`, `image_name`, `image_size`
 (101, 1, 'addidas-adidas_originals_samoa_-_mens_comin-090214083737.jpeg', 19082, 'image/jpeg', 0, '114.79.48.132', '2014-02-09 20:37:37'),
 (102, 1, 'addidas-adidas_originals_samoa_-_mens_comin-090214083741.jpeg', 23162, 'image/jpeg', 0, '114.79.48.132', '2014-02-09 20:37:41'),
 (103, 1, 'addidas-adidas_originals_samoa_-_mens_comin-090214083745.jpeg', 18530, 'image/jpeg', 0, '114.79.48.132', '2014-02-09 20:37:45'),
-(109, 12, 'pierre-cardin-male-pcsopel1101-leather-upper-leather-textile-lining-lace-up-in-black.jpg', 6065, 'image/jpeg', 1, '114.79.49.225', '2014-02-11 22:20:33'),
-(111, 10, 'addidas-google_style-120214113231.jpeg', 825753, 'image/jpeg', 0, '180.178.106.110', '2014-02-12 11:32:31'),
-(112, 10, 'addidas-google_style-120214113602.jpeg', 15902, 'image/jpeg', 1, '180.178.106.110', '2014-02-12 11:36:02');
+(109, 12, 'pierre-cardin-male-pcsopel1101-leather-upper-leather-textile-lining-lace-up-in-black.jpg', 6065, 'image/jpeg', 1, '114.79.49.225', '2014-02-11 22:20:33');
 
 -- --------------------------------------------------------
 
