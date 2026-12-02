@@ -2,36 +2,29 @@
 	$customer_db = new database(true);
 	$customers = $customer_db->db_queryresult("SELECT * FROM ms_customer ORDER BY customer_id");
 ?>
-  <h1 class="rightcontenttitle">Customer </h1>
-
-   <table border="1" cellpadding="5" cellspacing="0" width="90%" id="datalisttable">
-    <thead>
-      <tr>
-        <th width="">&nbsp;</th>
-        <th width="">No</th>
-        <th width="">customer Name</th>
-        <th width="">Username </th>
-        <th width="">Email </th>
-        <th width="">gender</th>
-        <th width="">No Telp</th>
-        <th width="">City</th>
-        <th width="">Registered</th>
-      </tr>
-    </thead>
+<div class="admin-head">
+  <div>
+    <h1>Customers <span class="count"><?php echo count($customers); ?> total</span></h1>
+    <p>Everyone who registered in the store. Customers edit their own details from their profile page.</p>
+  </div>
+</div>
+<div class="table-card">
+  <table class="table table--stack" id="datalisttable">
+    <caption class="sr-only">Customers</caption>
+    <thead><tr><th scope="col">Customer</th><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Gender</th><th scope="col">Phone</th><th scope="col">City</th><th scope="col">Registered</th></tr></thead>
     <tbody>
-     <?php $no = 1; foreach($customers as $row){ ?>
-     <tr>
-       <td>&nbsp;</td>
-       <td><?php echo $no++; ?></td>
-       <td><?php echo e($row["customer_name"]); ?></td>
-       <td><?php echo e($row["username"]); ?></td>
-       <td><?php echo e($row["customer_email"]); ?></td>
-       <td><?php echo e($row["gender"]); ?></td>
-       <td><?php echo e($row["phone_no"]); ?></td>
-       <td><?php echo e($row["city"]); ?></td>
-       <td><?php echo e($row["create_date"]); ?></td>
+    <?php if(!$customers){ ?><tr><td colspan="7" class="muted-cell">No customers yet.</td></tr><?php } ?>
+    <?php foreach($customers as $row){ ?>
+      <tr>
+        <td class="cell-main"><strong><?php echo e($row["customer_name"]); ?></strong></td>
+        <td data-label="Username"><?php echo e($row["username"]); ?></td>
+        <td data-label="Email"><?php echo e($row["customer_email"]); ?></td>
+        <td data-label="Gender"><?php echo e($row["gender"]); ?></td>
+        <td data-label="Phone"><?php echo e($row["phone_no"]); ?></td>
+        <td data-label="City"><?php echo e($row["city"]); ?></td>
+        <td data-label="Registered" class="muted-cell"><?php echo e($row["create_date"]); ?></td>
       </tr>
-     <?php } ?>
+    <?php } ?>
     </tbody>
   </table>
-  <br>
+</div>

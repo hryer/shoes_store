@@ -117,6 +117,37 @@
 			return $result;
 		}
 
+		/**
+		 * Product cards in one query: brand name and main image included.
+		 * $opts: brand_id, search, exclude_id, order ("id" | "newest"), limit
+		 */
+		function catalog(array $opts = array()){
+			$where = array();
+			$params = array();
+			if(!empty($opts["brand_id"])){
+				$where[] = "ms.brand_id = ?";
+				$params[] = (int)$opts["brand_id"];
+			}
+			if(isset($opts["search"]) && $opts["search"] !== ""){
+				$where[] = "ms.shoes_name LIKE ?";
+				$params[] = "%" . $opts["search"] . "%";
+			}
+			if(!empty($opts["exclude_id"])){
+				$where[] = "ms.shoes_id <> ?";
+				$params[] = (int)$opts["exclude_id"];
+			}
+			$sql = "SELECT ms.shoes_id, ms.shoes_name, ms.price, ms.stock, ms.brand_id, mb.brand_name,
+					(SELECT si.image_name FROM ms_shoes_image si WHERE si.shoes_id = ms.shoes_id AND si.maskot = 1
+					 ORDER BY si.image_id DESC LIMIT 1) AS image_name
+				FROM ms_shoes ms LEFT JOIN ms_brand mb ON mb.brand_id = ms.brand_id"
+				. ($where ? " WHERE " . implode(" AND ", $where) : "")
+				. (($opts["order"] ?? "id") === "newest" ? " ORDER BY ms.create_date DESC, ms.shoes_id DESC" : " ORDER BY ms.shoes_id");
+			if(!empty($opts["limit"])){
+				$sql .= " LIMIT " . (int)$opts["limit"];
+			}
+			return parent::db_queryresult($sql, $params);
+		}
+
 		function get_all($brand_id=0,$exshoes_id=0){
 			$result = NULL;
 			$sql = $this->sql;

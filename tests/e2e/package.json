@@ -1,0 +1,12 @@
+{
+  "name": "shoes-store-e2e",
+  "private": true,
+  "description": "Playwright end-to-end tests and screenshot walker for the shoes store",
+  "scripts": {
+    "test": "playwright test",
+    "screenshots": "node screenshots.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

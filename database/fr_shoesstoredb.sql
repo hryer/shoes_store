@@ -242,7 +242,6 @@ CREATE TABLE IF NOT EXISTS `ms_shoes_image` (
 --
 
 INSERT INTO `ms_shoes_image` (`image_id`, `shoes_id`, `image_name`, `image_size`, `image_type`, `maskot`, `ip_address`, `datetime`) VALUES
-(77, 10, 'addidas-google_style-090214023114.jpeg', 87216, 'image/jpeg', 0, '124.6.36.69', '2014-02-09 02:31:14'),
 (78, 11, 'kael-flying_dutch_sneakers-090214111537.jpeg', 9640, 'image/jpeg', 0, '114.79.49.7', '2014-02-09 11:15:37'),
 (79, 11, 'kael-flying_dutch_sneakers-090214111543.jpeg', 36072, 'image/jpeg', 0, '114.79.49.7', '2014-02-09 11:15:43'),
 (80, 11, 'kael-flying_dutch_sneakers-090214111548.jpeg', 28628, 'image/jpeg', 0, '114.79.49.7', '2014-02-09 11:15:48'),
@@ -257,7 +256,7 @@ INSERT INTO `ms_shoes_image` (`image_id`, `shoes_id`, `image_name`, `image_size`
 (89, 7, 'airwalk-mens_the_one-_blue_suede-090214082552.jpeg', 63264, 'image/jpeg', 1, '114.79.48.132', '2014-02-09 20:25:52'),
 (90, 7, 'airwalk-mens_the_one-_blue_suede-090214082557.jpeg', 86500, 'image/jpeg', 0, '114.79.48.132', '2014-02-09 20:25:57'),
 (91, 6, 'puma-el_ace_3_l_sneaker_shoes-090214082745.jpeg', 7095, 'image/jpeg', 0, '114.79.48.132', '2014-02-09 20:27:45'),
-(92, 6, 'puma-el_ace_3_l_sneaker_shoes-090214082749.jpeg', 41354, 'image/jpeg', 0, '114.79.48.132', '2014-02-09 20:27:49'),
+(92, 6, 'puma-el_ace_3_l_sneaker_shoes-090214082749.jpeg', 41354, 'image/jpeg', 1, '114.79.48.132', '2014-02-09 20:27:49'),
 (93, 6, 'puma-el_ace_3_l_sneaker_shoes-090214082754.jpeg', 72107, 'image/jpeg', 0, '114.79.48.132', '2014-02-09 20:27:54'),
 (94, 5, 'vans-vans-_authentic_core_classics-090214082925.jpeg', 46917, 'image/jpeg', 1, '114.79.48.132', '2014-02-09 20:29:25'),
 (95, 5, 'vans-vans-_authentic_core_classics-090214082929.jpeg', 29666, 'image/jpeg', 0, '114.79.48.132', '2014-02-09 20:29:29'),
@@ -269,11 +268,7 @@ INSERT INTO `ms_shoes_image` (`image_id`, `shoes_id`, `image_name`, `image_size`
 (101, 1, 'addidas-adidas_originals_samoa_-_mens_comin-090214083737.jpeg', 19082, 'image/jpeg', 0, '114.79.48.132', '2014-02-09 20:37:37'),
 (102, 1, 'addidas-adidas_originals_samoa_-_mens_comin-090214083741.jpeg', 23162, 'image/jpeg', 0, '114.79.48.132', '2014-02-09 20:37:41'),
 (103, 1, 'addidas-adidas_originals_samoa_-_mens_comin-090214083745.jpeg', 18530, 'image/jpeg', 0, '114.79.48.132', '2014-02-09 20:37:45'),
-(107, 12, 'pierre_cardine-pierre_cardin_black_-110214024437.jpeg', 37778, 'image/jpeg', 0, '124.6.36.69', '2014-02-11 02:44:37'),
-(109, 12, 'pierre_cardine-pierre_cardin_black_-110214102033.jpeg', 106725, 'image/jpeg', 1, '114.79.49.225', '2014-02-11 22:20:33'),
-(110, 6, 'puma-el_ace_3_l_sneaker_shoes-120214111538.jpeg', 57657, 'image/jpeg', 1, '180.178.106.110', '2014-02-12 11:15:39'),
-(111, 10, 'addidas-google_style-120214113231.jpeg', 825753, 'image/jpeg', 0, '180.178.106.110', '2014-02-12 11:32:31'),
-(112, 10, 'addidas-google_style-120214113602.jpeg', 15902, 'image/jpeg', 1, '180.178.106.110', '2014-02-12 11:36:02');
+(109, 12, 'pierre-cardin-male-pcsopel1101-leather-upper-leather-textile-lining-lace-up-in-black.jpg', 6065, 'image/jpeg', 1, '114.79.49.225', '2014-02-11 22:20:33');
 
 -- --------------------------------------------------------
 

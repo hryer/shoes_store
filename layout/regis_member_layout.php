@@ -1,122 +1,23 @@
-       <style>
-		
-		#contact_form form label { width: 150px; }
-		
-		</style>
-
-         <div class="">
-
-                <h1>Become Member</h1>
-
-                
-
-                <div id="contact_form" style="width:600px;">
-
-                   <form method="post" name="contact" action="process/submit_regis.php">
-
-                        
-
-                        <div style="float:left;"> 
-
-                        <label><font color="#FF0000">*</font> Full Name : </label> <input required type="text" id="customer_name" name="customer_name" class="required input_field" value="" />
-
-                        <div class="cleaner h10"></div>
-
-                        
-
-                        <label><font color="#FF0000">*</font> Email : </label> <input required type="email" id="customer_email" name="customer_email" class="validate-email required input_field" />
-
-                        <div class="cleaner h10"></div>
-
-                        
-
-                        <label><font color="#FF0000">*</font> Phone : </label> <input required type="text" name="phone_no" id="phone_no" class="input_field" />
-
-                        <div class="cleaner h10"></div>
-
-                         
-
-                        <label><font color="#FF0000">*</font> Gender : </label><input required type="radio" name="gender" value="Male">Male
-
-<input type="radio" name="gender" value="Female">Female
-
-                        <div class="cleaner h10"></div>
-
-                        
-
-                        <label><font color="#FF0000">*</font> Address : </label> <input required type="text" name="customer_address" id="customer_address" class="input_field" />
-
-                        <div class="cleaner h10"></div>
-
-                        
-
-                         <label><font color="#FF0000">*</font> Post Code : </label> <input required type="text" name="post_code" id="post_code" class="input_field" />
-
-                        <div class="cleaner h10"></div>
-
-
-                        </div><!-- left field -->
-
-                        
-
-                        <div style="float:right;" > 
-
-                        <label><font color="#FF0000">*</font> Country : </label> <input required type="text" name="country" id="country" class="input_field" />
-
-                        <div class="cleaner h10"></div>
-
-                        
-
-                         <label><font color="#FF0000">*</font> Province : </label> <input required type="text" name="province" id="province" class="input_field" />
-
-                        <div class="cleaner h10"></div>
-
-                        
-
-                        <label><font color="#FF0000">*</font> City : </label> <input required type="text" name="city" id="city" class="input_field" />
-
-                        <div class="cleaner h10"></div>                        
-
-        			
-
-                        <label for="author"><font color="#FF0000">*</font> Username : </label> <input required type="text" id="username" name="username" class="required input_field" />
-
-                        <div class="cleaner h10"></div>
-
-                         <label for="author"><font color="#FF0000">*</font> Password : </label> <input required type="password" id="password" name="password" class="required input_field" />
-
-                        <div class="cleaner h10"></div>
-
-                         <label for="author"><font color="#FF0000">*</font> Confirm password : </label><input required type="password" id="cpassword" name="cpassword" class="required input_field" />
-
-                        <div class="cleaner h10"></div>
-
-
-
-                        </div><!-- right -->
-
-                        <div style="clear:both;"></div>
-
-                        
-
-                        
-
-           <input type="checkbox" name="term" required/>I agree to receive email newsletters and other promotional or information<br />
-
- 
-
-        By continuing this stage you have read and agree to the Terms and Condition applicable.<br /><br />
-
-                        
-
-                        <input type="submit" class="submit_btn" name="submit" id="submit" value="Submit" />
-
-                        
-
-                    </form>
-
-                </div>
-
-            </div>
-
-     
+<div class="auth-wrap">
+  <div class="page-head">
+    <p class="eyebrow">New customer</p>
+    <h1>Create your account</h1>
+    <p>One account for checkout and order updates. Already have one? Use <strong>Sign in</strong> in the header.</p>
+  </div>
+  <form class="stack" method="post" action="process/submit_regis.php" id="regis_form">
+    <?php
+      $cf = array('name' => 'customer_name', 'email' => 'customer_email', 'phone' => 'phone_no', 'gender' => 'gender', 'address' => 'customer_address');
+      $cv = array();
+      $cf_mode = 'register';
+      $cf_locked = false;
+      include __DIR__ . '/customer_fields.php';
+    ?>
+    <div class="card">
+      <label class="check"><input type="checkbox" name="term" required> <span>I agree to receive email newsletters and other promotional information, and I have read the terms and conditions of this store.</span></label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary btn--lg" name="submit" id="submit" value="Submit">Create account</button>
+        <a class="btn btn--ghost" href="<?php echo e($base_url); ?>products">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>

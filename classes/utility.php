@@ -15,16 +15,6 @@
 			return $result;
 		}
 
-		function gotopage($page=""){
-			global $base_url;
-			if($page!=""){
-				// overfly karna dlm tag php diisi js				
-				echo "<script type='text/javascript' language='javascript'>";
-				echo "window.location.href='" . $base_url . $page . "';";
-				echo "</script>";
-			}
-		}
-
 		function createoption($thevalue="",$thelable="",$selected=false){
 			$selectedstr = "";
 			if($selected == true){

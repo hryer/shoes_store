@@ -1,213 +1,94 @@
 <?php
- $utilityobj = new utility();
-
- if(!isset($_SESSION["customer_id"])){
-      include __DIR__ . "/nologin_layout.php";
-      return;
- }
- if(empty($_SESSION["cart"])){
-      echo '<h2>Checkout</h2><p>Your shopping cart is empty. <a href="' . $base_url . 'products">Continue shopping</a></p>';
-      return;
- }
+if(!isset($_SESSION["customer_id"])){
+  include __DIR__ . "/nologin_layout.php";
+  return;
+}
+$co_lines = array();
+$co_total = 0;
+foreach(($_SESSION["cart"] ?? array()) as $co_item){
+  $co_s = new shoes((int)$co_item["shoes_id"]);
+  if($co_s->shoes_id() == 0){ continue; }
+  $co_q = (int)$co_item["qty"];
+  $co_lines[] = array($co_s, $co_q);
+  $co_total += $co_s->price() * $co_q;
+}
 ?>
-	<h2>Checkout</h2>
-
-            <h3>SHIPPING INFORMATION</h3>
-
-           
-
-           	<div id="contact_form" style="width:650px;">
-
-            <form id="" action="process/save_order.php" method="post">
-
-            <div class="content_half float_l checkout">
-
-				Full Name (must be same as on your credit card):  
-
-                  <input type="text"  style="width:300px;" value="<?php echo e($_SESSION["customer_name"]); ?>" class="input_field" name="fullname" readonly required/>
-
-                <br />
-
-                <br />
-
-              Address:
-
-				<input type="text"  style="width:300px;"  value="" class="input_field" name="address" id="address" required/>
-
-                <br />
-
-                <br />
-
-              City:
-
-                <input type="text"  style="width:300px;"  value="" class="input_field" name="city" id="city" required/>
-
-                <br />
-
-                <br />
-
-                Country:
-
-                <input type="text"  style="width:300px;"  value="" class="input_field" name="country" id="country" required/>
-
-            </div>
-
-            
-
-            <div class="content_half float_r checkout">
-
-            	E-MAIL
-
-				<input type="email"  style="width:300px;"  value="" class="input_field" name="email" id="email" required/>
-
-                <br />
-
-                <br />
-
-          PHONE<br />
-
-				<span style="font-size:10px">Please, specify your reachable phone number. YOU MAY BE GIVEN A CALL TO VERIFY AND COMPLETE THE ORDER.</span>
-
-                <input type="text"  style="width:300px;"  value="" class="input_field" name="phone" id="phone" required/>
-
-            </div>
-
-            
-
-            <div class="cleaner h20"></div>             
-
-            <?php if (isset($_SESSION["cart"])) { ?> 
-             <?php if (!$utilityobj->isarrayempty($_SESSION["cart"])) { ?>
-            <h3>CHECK YOUR ORDER</h3>
-
-            
-
-            <p> Here it is the list of shoes you were order, check it. If you want to update the cart go to <a href="index.php?shoppingcart"> Cart </a> .. </p>
-
-            
-
-            <table width="600" border="1" cellpadding="10" style="border-collapse:collapse">
-
-              
-
-              <tr>
-
-                <td>No. </td>
-
-                <td>Shoes </td>
-
-                <td>Price</td>
-
-                <td>Qty</td>
-
-                <td>total</td>
-
-              </tr>
-
-             
-              <?php 
-			     $no=1;
-				 $total=0;
-			     for ($i=0;$i<=count($_SESSION["cart"])-1;$i++) {
-			       $shoesobj=new shoes((int)$_SESSION["cart"][$i]["shoes_id"]);
-			   ?>  
-              <tr>
-
-                <td><?php echo $no; ?></td>
-
-                <td><a href="productsdetail/<?php echo (int)$shoesobj->shoes_id(); ?>"><img width="80" alt="" src="<?php echo e(shoes_image_url($shoesobj->maskot_image($shoesobj->shoes_id()))); ?>"></a> <?php echo e($shoesobj->shoes_name()); ?></td>
-
-                <td><strong><?php echo "Rp.&nbsp;" . number_format($shoesobj->price(),2,",","."); ?></strong></td>
-
-                <td><?php echo (int)$_SESSION["cart"][$i]["qty"]; ?></td>
-                <?php
-				  $subtotal=$shoesobj->price() * $_SESSION["cart"][$i]["qty"];
-				?>  
-                <td>Rp. <span id="total" ><?php echo number_format($subtotal,2,",","."); ?></span></td>
-
-              </tr>
-               <?php
-			      $no=$no+1;
-				  $total=$total+$subtotal;
-			    ?>
-              <?php } ?>
-              
-
-            </table>
-
-			
-
-             <div class="cleaner h10"></div>
-
-            
-
-            <h4>TOTAL AMOUNT: <strong>Rp. <?php echo number_format($total,2,",","."); ?></strong></h4>
-             <?php } ?>
-			<?php } ?>
-
-            <div class="cleaner h30"></div>
-
-            
-
-             <table style="border:1px solid #CCCCCC; border-collapse:collapse;" width="100%" cellpadding="5" border="1">
-
-                <tr>
-
-                    <td height="80" width="100"> <img src="images/bank-bca.png" alt="bca" width="150" height="100"/></td>
-
-                    <td width="300" style="padding: 0px 20px;">Recommended if you have a BCA account. Fastest delivery time.
-
-                    </td>
-
-                    <td><a href="#" class="more">BCA</a></td>
-
-                </tr>
-
-                <tr>
-
-                    <td  height="80"><img src="images/bank-mandiri.jpg" alt="mandiri" width="150" height="100"/>
-
-                    </td>
-
-                    <td  width="300" style="padding: 0px 20px;">Recommended if you have a Mandiri account. Fastest delivery time.</td>
-
-                    <td><a href="#" class="more">MANDIRI</a></td>
-
-                </tr>
-
-            </table>
-
-            
-
-            <div class="cleaner h30"></div>
-
-            
-
-            <p><input type="checkbox" value="commit" name="commit" required/>
-
-            
-
-            
-
-			I accept the <a href="#">terms of use</a> of this website.</p>
-
-            
-
-            <div class="cleaner h30"></div>
-
-            
-
-            <input type="submit" value="Order Now .. " class="submit_btn"/>       
-
-           
-
-            
-
-            </form>
-
-             </div>
-
-            
-
-            
-
+<div class="page-head">
+  <h1>Checkout</h1>
+  <p>Tell us where to send your shoes. We will call to confirm the order before shipping.</p>
+</div>
+<?php if(!$co_lines){ ?>
+<div class="empty">
+  <span class="empty__icon"><?php echo icon('bag'); ?></span>
+  <h2>Your cart is empty</h2>
+  <p>Add a pair or two to your cart before checking out.</p>
+  <div class="form-actions"><a class="btn btn--dark" href="<?php echo e($base_url); ?>products">Continue shopping</a></div>
+</div>
+<?php return; } ?>
+
+<form class="two-col" action="process/save_order.php" method="post">
+  <div>
+    <section class="card" aria-labelledby="ship_title">
+      <h2 class="card__title" id="ship_title">Shipping information</h2>
+      <div class="form-grid">
+        <div class="field span-2">
+          <label for="fullname">Full name</label>
+          <input class="input" type="text" id="fullname" name="fullname" value="<?php echo e($_SESSION["customer_name"]); ?>" readonly>
+          <span class="hint">Taken from your profile. Must match the name on your bank account.</span>
+        </div>
+        <div class="field span-2">
+          <label for="address">Address <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" type="text" id="address" name="address" autocomplete="street-address" maxlength="100" required>
+        </div>
+        <div class="field">
+          <label for="city">City <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" type="text" id="city" name="city" autocomplete="address-level2" maxlength="100" required>
+        </div>
+        <div class="field">
+          <label for="country">Country <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" type="text" id="country" name="country" autocomplete="country-name" maxlength="100" required>
+        </div>
+        <div class="field">
+          <label for="email">Email <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" type="email" id="email" name="email" autocomplete="email" maxlength="100" required>
+        </div>
+        <div class="field">
+          <label for="phone">Phone <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" type="tel" id="phone" name="phone" autocomplete="tel" maxlength="15" required aria-describedby="phone_hint">
+          <span class="hint" id="phone_hint">We may call this number to verify and complete the order.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="pay_title">
+      <h2 class="card__title" id="pay_title">Payment</h2>
+      <p class="muted">Pay by bank transfer after placing the order. Our admin confirms your payment by phone.</p>
+      <div class="pay-options">
+        <div class="pay-option"><img src="images/bank-bca.png" alt="BCA" width="84" height="48"><p><strong>BCA transfer</strong>Recommended if you bank with BCA. Fastest confirmation.</p></div>
+        <div class="pay-option"><img src="images/bank-mandiri.jpg" alt="Mandiri" width="84" height="48"><p><strong>Mandiri transfer</strong>Recommended if you bank with Mandiri. Fastest confirmation.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="card summary" aria-labelledby="co_summary">
+    <h2 class="card__title" id="co_summary">Your order</h2>
+    <ul class="summary-lines">
+      <?php foreach($co_lines as $l){ list($s, $q) = $l; ?>
+      <li>
+        <img class="thumb" src="<?php echo e(shoes_image_url($s->maskot_image($s->shoes_id()), true)); ?>" alt="" width="56" height="56">
+        <span><a href="productsdetail/<?php echo (int)$s->shoes_id(); ?>"><?php echo e(trim($s->shoes_name())); ?></a><br><span class="qtyx"><?php echo $q; ?> &times; <?php echo e(shoes_price($s->price())); ?></span></span>
+        <strong><?php echo e(shoes_price($s->price() * $q)); ?></strong>
+      </li>
+      <?php } ?>
+    </ul>
+    <dl>
+      <dt class="total">Total</dt><dd class="total"><?php echo e(shoes_price($co_total)); ?></dd>
+    </dl>
+    <label class="check" style="margin-bottom:var(--space-4)">
+      <input type="checkbox" value="commit" name="commit" required>
+      <span>I accept the terms of use of this store.</span>
+    </label>
+    <button type="submit" class="btn btn--primary btn--block btn--lg">Place order</button>
+    <a class="btn btn--block" href="index.php?shoppingcart">Edit cart</a>
+  </aside>
+</form>
