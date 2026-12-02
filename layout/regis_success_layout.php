@@ -1,18 +1,6 @@
-		 <div class="content_half float_l">
-
-        
-                <h1>Become Member</h1>
-
-                <div id="succes">
-
-                	<h2>Registration Completed</h2>
-
-                	<p>Thank's, you have succesfully registered and become of our precious member.You can see more of our <a href="index.php?products">product</a> or proceed to 
-
-                    <a href="index.php?checkout">checkout</a></p>
-
-                </div>
-
-         </div>
-
-
+<div class="empty result">
+  <span class="empty__icon is-success"><?php echo icon('check'); ?></span>
+  <h1 style="font-size:var(--step-4)">Welcome aboard!</h1>
+  <p>Your account has been created. Sign in with your new username and password to check out.</p>
+  <div class="form-actions"><a class="btn btn--dark" href="<?php echo e($base_url); ?>products">Browse shoes</a><a class="btn" href="<?php echo e($base_url); ?>index.php?checkout">Go to checkout</a></div>
+</div>

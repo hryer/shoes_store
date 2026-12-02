@@ -53,9 +53,19 @@ const pages = [
   { id: 'cart-empty', path: 'index.php?shoppingcart' },
   { id: 'cart-filled', path: 'index.php?shoppingcart', setup: fillCart },
   { id: 'checkout-logged-out', path: 'index.php?checkout' },
+  { id: 'product-image-zoom', path: 'productsdetail/2', act: async (page) => {
+      // revamped UI: <dialog> lightbox; old UI: lightbox.js on a[rel^=lightbox]
+      await page.locator('[data-zoom], a[rel^="lightbox"]').first().click();
+      await page.waitForTimeout(1200);
+    } },
   { id: 'login-error', path: 'products', act: async (page) => {
-      await page.fill('#username', 'demo');
-      await page.fill('#password', 'wrong-password');
+      // revamped UI keeps the sign-in form in a header popover
+      const toggle = page.locator('#account_toggle');
+      if (await toggle.count()) await toggle.click();
+      const user = (await page.locator('#login_username').count()) ? '#login_username' : '#username';
+      const pass = (await page.locator('#login_password').count()) ? '#login_password' : '#password';
+      await page.fill(user, 'demo');
+      await page.fill(pass, 'wrong-password');
       await page.click('#login_submit');
       await page.locator('#login_error').waitFor({ state: 'visible' });
     } },
@@ -87,7 +97,7 @@ const pages = [
       await page.evaluate(() => window.scrollTo(0, 0));
     } },
   { id: 'admin-product-edit', path: 'admin/admin.php?p=product', setup: loginAdmin, act: async (page) => {
-      await page.locator('.linkedit[shoes-id="2"]').click();
+      await page.locator('.linkedit[data-shoes-id="2"], .linkedit[shoes-id="2"]').first().click();
       await page.locator('#editshoes').waitFor({ state: 'visible' });
       await page.waitForFunction(() => document.querySelector('#shoes_name')?.value !== '');
       await page.locator('#currentimage img').waitFor();
