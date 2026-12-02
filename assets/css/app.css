@@ -373,8 +373,10 @@ input[type="radio"] { accent-color: var(--accent); width: 18px; height: 18px; ma
   .main-nav a { border-radius: var(--radius-sm); padding: 0.75rem; }
   .search { order: 3; flex-basis: 100%; width: 100%; }
   .header-actions { order: 2; }
-  .account__panel { position: fixed; left: var(--space-3); right: var(--space-3); top: 72px; width: auto; max-height: calc(100vh - 90px); overflow: auto; }
   .site-header { position: relative; }
+  .site-header__row { position: relative; }
+  .account { position: static; }
+  .account__panel { position: absolute; left: var(--gutter); right: var(--gutter); top: calc(100% + 4px); width: auto; }
 }
 @media (max-width: 380px) {
   .logo__text { display: none; }
