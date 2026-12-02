@@ -7,3 +7,6 @@
 	RewriteRule ^contact/?$ index.php?contact [NC,L,QSA]
 	RewriteRule ^productsdetail/([0-9]+)/?$ index.php?detail&shoes_id=$1 [NC,L,QSA]
 </IfModule>
+
+# unknown URLs render the store's own "page not found" page (index.php checks REDIRECT_STATUS)
+ErrorDocument 404 /index.php
