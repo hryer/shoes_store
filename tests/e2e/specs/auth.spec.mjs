@@ -39,9 +39,10 @@ test('customer sign in from the header: wrong password, then demo login, then lo
   await page.getByRole('button', { name: 'Fill in demo login' }).first().click();
   await expect(page.locator('#login_password')).toHaveValue(DEMO.password);
   await page.click('#login_submit');
-  await page.waitForLoadState('load');
-  await page.click('#account_toggle');
+  // The page reloads after a successful sign-in. Wait for the signed-in header before
+  // opening the account menu: opening it on the old page loses the menu on reload.
   await expect(page.locator('#customer_name_active')).toHaveText('Demo Customer');
+  await page.click('#account_toggle');
 
   await page.getByRole('link', { name: 'Log out' }).click();
   await page.goto('index.php?customer_detail');
